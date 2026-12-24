@@ -20,7 +20,8 @@
     "language": "Language",
     "appearance": "Appearance",
     "around": "Around the house",
-    "faq": "Questions"
+    "faq": "Questions",
+    "touristCom": "Tourist.com"
   },
   "home": {
     "hero": {
@@ -374,6 +375,11 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "touristPage": {
+    "title": "Tourist Friendly on tourist.com",
+    "intro": "DANDELA House is listed on tourist.com — a showcase for travellers looking for welcoming, trustworthy stays.",
+    "profileLink": "View our profile on tourist.com"
   },
   "consent": {
     "title": "Cookies",

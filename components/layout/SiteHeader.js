@@ -19,12 +19,12 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
-import SettingsBrightnessOutlinedIcon from "@mui/icons-material/SettingsBrightnessOutlined";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { localeFlags, routing } from "@/i18n/routing";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
 import BrandLogo from "@/components/brand/BrandLogo";
+import TouristBadge from "@/components/brand/TouristBadge";
 import { rooms } from "@/lib/rooms";
 import { SITE, whatsappHref } from "@/lib/site";
 
@@ -48,7 +48,10 @@ const navItems = [
   { key: "contact", hash: "contact" },
 ];
 
-const aroundItems = [{ key: "faq", hash: "faq" }];
+const aroundItems = [
+  { key: "faq", hash: "faq" },
+  { key: "touristCom", pathname: "/tourist-com" },
+];
 
 const SECTION_IDS = navItems.map((item) => item.hash);
 const SCROLL_SPY_OFFSET = 112;
@@ -91,8 +94,8 @@ function useActiveNavSection(pathname) {
 }
 
 function isNavItemActive(item, activeHash, pathname) {
+  if (item.pathname && pathname === item.pathname) return true;
   if (item.hash && activeHash === item.hash) return true;
-  if (item.hash === "faq" && activeHash === "faq") return true;
   return false;
 }
 
@@ -163,7 +166,6 @@ export default function SiteHeader() {
   const themeIcons = {
     light: <LightModeOutlinedIcon sx={{ fontSize: 16 }} />,
     dark: <DarkModeOutlinedIcon sx={{ fontSize: 16 }} />,
-    system: <SettingsBrightnessOutlinedIcon sx={{ fontSize: 16 }} />,
   };
 
   const close = () => setMenuOpen(false);
@@ -187,7 +189,8 @@ export default function SiteHeader() {
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "1.05fr 1.15fr 0.95fr" },
+          gridTemplateColumns: { xs: "1fr", md: "1.05fr minmax(0, 2.1fr)" },
+          gridTemplateRows: { md: "auto auto" },
           gap: { xs: 3, md: 4 },
           p: { xs: 2.5, md: 3.5 },
         }}
@@ -207,6 +210,7 @@ export default function SiteHeader() {
             flexDirection: "column",
             justifyContent: "flex-end",
             p: 3,
+            gridRow: { md: "1 / 3" },
           }}
         >
           <Image
@@ -249,100 +253,127 @@ export default function SiteHeader() {
           </Typography>
         </Box>
 
-        <Box>
-          <Typography
-            sx={{
-              fontSize: 12,
-              letterSpacing: "0.16em",
-              fontWeight: 600,
-              color: "var(--text-faint)",
-              mb: 1.5,
-            }}
-          >
-            {t("nav.about").toUpperCase()}
-          </Typography>
-          <Stack>
-            {navItems.map((item, index) => {
-              const active = isNavItemActive(item, activeHash, pathname);
-              return (
-              <Box
-                key={item.key}
-                component={Link}
-                href={{ pathname: "/", hash: item.hash }}
-                onClick={close}
-                className="arrow-link"
-                aria-current={active ? "true" : undefined}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.5,
-                  py: 1.35,
-                  borderTop: "1px solid var(--border)",
-                  color: active ? "var(--primary)" : "var(--font-color)",
-                  fontSize: "1.05rem",
-                  fontWeight: active ? 600 : 500,
-                  "&:hover": { color: "var(--primary)" },
-                }}
-              >
-                <Box
-                  component="span"
-                  sx={{ color: active ? "var(--primary)" : "var(--text-faint)", fontSize: 13, width: 22 }}
-                >
-                  {String(index + 1).padStart(2, "0")}
-                </Box>
-                <Box component="span" sx={{ flexGrow: 1 }}>
-                  {t(`nav.${item.key}`)}
-                </Box>
-                <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
-              </Box>
-            );
-            })}
-          </Stack>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gap: { xs: 3, md: 4 },
+            gridColumn: { md: 2 },
+            gridRow: { md: 1 },
+            alignContent: "start",
+          }}
+        >
+          <Box>
+            <Typography
+              sx={{
+                fontSize: 12,
+                letterSpacing: "0.16em",
+                fontWeight: 600,
+                color: "var(--text-faint)",
+                mb: 1.5,
+              }}
+            >
+              {t("nav.about").toUpperCase()}
+            </Typography>
+            <Stack>
+              {navItems.map((item, index) => {
+                const active = isNavItemActive(item, activeHash, pathname);
+                return (
+                  <Box
+                    key={item.key}
+                    component={Link}
+                    href={{ pathname: "/", hash: item.hash }}
+                    onClick={close}
+                    className="arrow-link"
+                    aria-current={active ? "true" : undefined}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      py: 1.35,
+                      borderTop: "1px solid var(--border)",
+                      color: active ? "var(--primary)" : "var(--font-color)",
+                      fontSize: "1.05rem",
+                      fontWeight: active ? 600 : 500,
+                      "&:hover": { color: "var(--primary)" },
+                    }}
+                  >
+                    <Box
+                      component="span"
+                      sx={{
+                        color: active ? "var(--primary)" : "var(--text-faint)",
+                        fontSize: 13,
+                        width: 22,
+                      }}
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </Box>
+                    <Box component="span" sx={{ flexGrow: 1 }}>
+                      {t(`nav.${item.key}`)}
+                    </Box>
+                    <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
+                  </Box>
+                );
+              })}
+            </Stack>
+          </Box>
+
+          <Box>
+            <Typography
+              sx={{
+                fontSize: 12,
+                letterSpacing: "0.16em",
+                fontWeight: 600,
+                color: "var(--text-faint)",
+                mb: 1.5,
+              }}
+            >
+              {t("nav.around").toUpperCase()}
+            </Typography>
+            <Stack>
+              {aroundItems.map((item) => {
+                const active = isNavItemActive(item, activeHash, pathname);
+                return (
+                  <Box
+                    key={item.key}
+                    component={Link}
+                    href={item.pathname ?? { pathname: "/", hash: item.hash }}
+                    onClick={close}
+                    className="arrow-link"
+                    aria-current={active ? "true" : undefined}
+                    sx={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 1.5,
+                      py: 1.35,
+                      borderTop: "1px solid var(--border)",
+                      color: active ? "var(--primary)" : "var(--font-color)",
+                      fontSize: "1.05rem",
+                      fontWeight: active ? 600 : 500,
+                      "&:hover": { color: "var(--primary)" },
+                    }}
+                  >
+                    <Box component="span" sx={{ flexGrow: 1 }}>
+                      {t(`nav.${item.key}`)}
+                    </Box>
+                    <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
+                  </Box>
+                );
+              })}
+            </Stack>
+          </Box>
         </Box>
 
-        <Box>
-          <Typography
-            sx={{
-              fontSize: 12,
-              letterSpacing: "0.16em",
-              fontWeight: 600,
-              color: "var(--text-faint)",
-              mb: 1.5,
-            }}
-          >
-            {t("nav.around").toUpperCase()}
-          </Typography>
-          <Stack>
-            {aroundItems.map((item) => {
-              const active = isNavItemActive(item, activeHash, pathname);
-              return (
-              <Box
-                key={item.key}
-                component={Link}
-                href={item.href ?? { pathname: "/", hash: item.hash }}
-                onClick={close}
-                className="arrow-link"
-                aria-current={active ? "true" : undefined}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.5,
-                  py: 1.35,
-                  borderTop: "1px solid var(--border)",
-                  color: active ? "var(--primary)" : "var(--font-color)",
-                  fontSize: "1.05rem",
-                  fontWeight: active ? 600 : 500,
-                  "&:hover": { color: "var(--primary)" },
-                }}
-              >
-                <Box component="span" sx={{ flexGrow: 1 }}>
-                  {t(`nav.${item.key}`)}
-                </Box>
-                <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
-              </Box>
-            );
-            })}
-          </Stack>
+        <Box
+          sx={{
+            gridColumn: { md: 2 },
+            gridRow: { md: 2 },
+            mt: { xs: -1, md: 0 },
+            borderTop: "1px solid var(--border)",
+            pt: 2,
+          }}
+        >
+          <TouristBadge height={36} />
         </Box>
       </Box>
 
@@ -438,7 +469,7 @@ export default function SiteHeader() {
             {t("nav.appearance").toUpperCase()}
           </Typography>
           <Stack direction="row" spacing={0.5} sx={{ flexWrap: "wrap" }}>
-            {["light", "dark", "system"].map((value) => {
+            {["light", "dark"].map((value) => {
               const selected = mode === value;
               return (
                 <Button

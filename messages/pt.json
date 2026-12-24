@@ -20,7 +20,8 @@
     "language": "Idioma",
     "appearance": "Aparência",
     "around": "E à volta",
-    "faq": "Perguntas"
+    "faq": "Perguntas",
+    "touristCom": "Tourist.com"
   },
   "home": {
     "hero": {
@@ -374,6 +375,11 @@
     "light": "Claro",
     "dark": "Escuro",
     "system": "Sistema"
+  },
+  "touristPage": {
+    "title": "Tourist Friendly no tourist.com",
+    "intro": "A DANDELA House está no tourist.com — uma vitrine para viajantes que procuram alojamentos acolhedores e de confiança.",
+    "profileLink": "Ver a nossa ficha no tourist.com"
   },
   "consent": {
     "title": "Cookies",

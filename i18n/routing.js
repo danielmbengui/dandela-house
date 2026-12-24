@@ -17,6 +17,11 @@ export const routing = defineRouting({
       en: "/privacy-policy",
       pt: "/politica-de-privacidade",
     },
+    "/tourist-com": {
+      fr: "/tourist-com",
+      en: "/tourist-com",
+      pt: "/tourist-com",
+    },
   },
 });
 

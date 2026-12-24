@@ -36,7 +36,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "remotion": "^4.0.534",
-    "three": "^0.186.1",
+    "three": "^0.182.0",
     "zod": "4.5.4"
   },
   "devDependencies": {

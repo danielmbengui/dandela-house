@@ -82,29 +82,6 @@
   --shadow-soft: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
 }
 
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] {
-    color-scheme: dark;
-
-    --background-color: #140f10;
-    --font-color: #ededed;
-    --card-color: #231a1c;
-
-    --text-muted: #a1a1a8;
-    --text-faint: #6e6e76;
-    --text-reverse: #171717;
-
-    --surface: rgba(35, 26, 28, 0.72);
-    --surface-strong: rgba(35, 26, 28, 0.94);
-    --border: rgba(255, 255, 255, 0.1);
-    --border-strong: rgba(255, 255, 255, 0.18);
-
-    --primary-glow: rgba(206, 17, 38, 0.28);
-    --header-blur: rgba(20, 15, 16, 0.8);
-    --shadow-soft: 0 24px 60px -30px rgba(0, 0, 0, 0.7);
-  }
-}
-
 @theme inline {
   --color-background: var(--background-color);
   --color-foreground: var(--font-color);
@@ -199,14 +176,6 @@ body {
 }
 [data-theme="dark"] .logo-dark {
   display: block !important;
-}
-@media (prefers-color-scheme: dark) {
-  [data-theme="system"] .logo-light {
-    display: none !important;
-  }
-  [data-theme="system"] .logo-dark {
-    display: block !important;
-  }
 }
 
 /* ---------- utilitaires visuels ---------- */

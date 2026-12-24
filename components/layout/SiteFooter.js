@@ -1,9 +1,13 @@
 "use client";
 
-import { Box, Container, Grid, Stack, Typography } from "@mui/material";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import { Box, Button, Container, Grid, Stack, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import BrandLogo from "@/components/brand/BrandLogo";
+import TouristBadge from "@/components/brand/TouristBadge";
 import { SITE, whatsappHref } from "@/lib/site";
 
 const exploreLinks = [
@@ -12,30 +16,51 @@ const exploreLinks = [
   { key: "amenities", hash: "amenities" },
   { key: "gallery", hash: "gallery" },
   { key: "contact", hash: "contact" },
+  { key: "faq", hash: "faq" },
+  { key: "touristCom", pathname: "/tourist-com" },
 ];
 
-const linkSx = {
-  color: "var(--text-muted)",
-  textDecoration: "none",
-  fontSize: 15,
-  display: "inline-flex",
-  alignItems: "center",
-  gap: 0.75,
-  width: "fit-content",
-  transition: "color 200ms ease",
-  "&:hover": { color: "var(--primary)" },
+const columnTitleSx = {
+  fontSize: 11,
+  letterSpacing: "0.14em",
+  fontWeight: 600,
+  textTransform: "uppercase",
+  color: "var(--primary)",
+  mb: 2,
 };
 
-function ArrowLink({ href, external, children }) {
+function FooterLink({ href, external, children }) {
   const props = external
     ? { component: "a", href, target: "_blank", rel: "noopener noreferrer" }
     : { component: Link, href };
   return (
-    <Box {...props} className="arrow-link" sx={linkSx}>
+    <Box
+      {...props}
+      sx={{
+        color: "var(--text-muted)",
+        textDecoration: "none",
+        fontSize: 15,
+        lineHeight: 1.45,
+        py: 0.45,
+        display: "block",
+        width: "fit-content",
+        maxWidth: "100%",
+        transition: "color 180ms ease",
+        "&:hover": { color: "var(--primary)" },
+      }}
+    >
       {children}
-      <Box component="span" className="arrow" aria-hidden>
-        ↗
-      </Box>
+    </Box>
+  );
+}
+
+function FooterColumn({ title, children }) {
+  return (
+    <Box>
+      <Typography component="h3" sx={columnTitleSx}>
+        {title}
+      </Typography>
+      {children}
     </Box>
   );
 }
@@ -44,89 +69,189 @@ function ArrowLink({ href, external, children }) {
 export default function SiteFooter({ location = null }) {
   const t = useTranslations();
   const tLoc = useTranslations("home.location");
+  const tNav = useTranslations("nav");
   const year = new Date().getFullYear();
 
-  const phones = location?.phones?.length ? location.phones : SITE.phones;
-  const email = location?.email?.trim() || SITE.email;
   const addressLine = location?.addressLine?.trim() || tLoc("address");
+  const mapsHref = location?.mapsHref?.trim() || SITE.mapsHref;
   const socialLinks = location?.socialLinks ?? [];
+  const hasSocial = socialLinks.length > 0;
+
+  const footerContacts =
+    location?.footerContacts?.length > 0
+      ? location.footerContacts
+      : [
+          ...SITE.phones.map((phone) => ({
+            id: phone.e164,
+            type: "phone",
+            label: phone.display,
+            href: `tel:+${phone.e164}`,
+          })),
+          {
+            id: "fallback-email",
+            type: "email",
+            label: SITE.email,
+            href: `mailto:${SITE.email}`,
+          },
+        ];
+
+  const navColMd = hasSocial ? 2 : 3;
 
   return (
-    <Box component="footer" sx={{ mt: { xs: 4, md: 6 }, bgcolor: "var(--card-color)", borderTop: "1px solid var(--border)" }}>
-      <Container maxWidth="lg" sx={{ pt: { xs: 7, md: 10 }, pb: 4 }}>
-        <Typography
-          className="font-serif"
+    <Box
+      component="footer"
+      sx={{
+        mt: { xs: 4, md: 6 },
+        bgcolor: "var(--card-color)",
+        borderTop: "1px solid var(--border)",
+      }}
+    >
+      <Container maxWidth="lg" sx={{ pt: { xs: 6, md: 9 }, pb: { xs: 3, md: 4 } }}>
+        <Box
           sx={{
-            fontSize: { xs: "2.6rem", sm: "3.6rem", md: "4.6rem" },
-            lineHeight: 0.95,
-            maxWidth: 820,
-            mb: { xs: 6, md: 8 },
+            pb: { xs: 5, md: 7 },
+            mb: { xs: 5, md: 6 },
+            borderBottom: "1px solid var(--border)",
           }}
         >
-          {t("footer.statement")}<Box component="span" sx={{ color: "var(--primary)" }}>.</Box>
-        </Typography>
+          <Typography
+            className="font-serif"
+            component="p"
+            sx={{
+              fontSize: { xs: "2.25rem", sm: "3.2rem", md: "4rem" },
+              lineHeight: 1,
+              maxWidth: 720,
+              m: 0,
+            }}
+          >
+            {t("footer.statement")}
+            <Box component="span" sx={{ color: "var(--primary)" }}>
+              .
+            </Box>
+          </Typography>
+        </Box>
 
-        <Grid container spacing={{ xs: 5, md: 4 }}>
-          <Grid size={{ xs: 12, md: 5 }}>
-            <BrandLogo height={72} />
-            <Typography sx={{ color: "var(--text-muted)", mt: 2.5, maxWidth: 340, lineHeight: 1.7 }}>
+        <Grid container spacing={{ xs: 4, md: 5 }} sx={{ alignItems: "flex-start" }}>
+          <Grid size={{ xs: 12, md: 3 }} sx={{ order: { xs: 1, md: 1 } }}>
+            <BrandLogo height={68} />
+            <Typography
+              sx={{
+                color: "var(--text-muted)",
+                mt: 2,
+                maxWidth: 280,
+                lineHeight: 1.65,
+                fontSize: 15,
+              }}
+            >
               {t("footer.tagline")}
             </Typography>
+            <Box sx={{ mt: 3 }}>
+              <TouristBadge badgeVariant="award" width={120} />
+            </Box>
           </Grid>
 
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <Typography variant="overline" sx={{ color: "var(--primary)" }}>
-              {t("footer.exploreTitle")}
-            </Typography>
-            <Stack spacing={1.25} sx={{ mt: 2 }}>
-              {exploreLinks.map((item) => (
-                <ArrowLink key={item.key} href={{ pathname: "/", hash: item.hash }}>
-                  {t(`nav.${item.key}`)}
-                </ArrowLink>
-              ))}
-            </Stack>
+          <Grid
+            size={{ xs: 12, md: 3 }}
+            sx={{
+              order: { xs: 2, md: 5 },
+              p: { xs: 2.5, md: 2.25 },
+              borderRadius: "16px",
+              bgcolor: "color-mix(in srgb, var(--font-color) 4%, var(--card-color))",
+              border: "1px solid var(--border)",
+            }}
+          >
+            <FooterColumn title={t("footer.contactTitle")}>
+              <Stack spacing={1.75}>
+                {footerContacts.map((item) => {
+                  const Icon = item.type === "email" ? EmailOutlinedIcon : PhoneOutlinedIcon;
+                  return (
+                    <Box
+                      key={item.id}
+                      sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, minWidth: 0 }}
+                    >
+                      <Icon
+                        sx={{
+                          fontSize: 18,
+                          mt: 0.35,
+                          color: "var(--primary)",
+                          flexShrink: 0,
+                        }}
+                        aria-hidden
+                      />
+                      <FooterLink external href={item.href}>
+                        {item.label}
+                      </FooterLink>
+                    </Box>
+                  );
+                })}
+                <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}>
+                  <PlaceOutlinedIcon
+                    sx={{ fontSize: 18, mt: 0.35, color: "var(--primary)", flexShrink: 0 }}
+                    aria-hidden
+                  />
+                  <FooterLink external href={mapsHref}>
+                    {addressLine}
+                  </FooterLink>
+                </Box>
+                <Button
+                  component="a"
+                  href={whatsappHref()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="contained"
+                  color="primary"
+                  size="small"
+                  sx={{
+                    mt: 0.5,
+                    alignSelf: "flex-start",
+                    borderRadius: "999px",
+                    textTransform: "none",
+                    fontWeight: 600,
+                    px: 2.25,
+                  }}
+                >
+                  {tNav("contactCta")}
+                </Button>
+              </Stack>
+            </FooterColumn>
           </Grid>
 
-          {socialLinks.length > 0 ? (
-            <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-              <Typography variant="overline" sx={{ color: "var(--primary)" }}>
-                {t("footer.socialTitle")}
-              </Typography>
-              <Stack spacing={1.25} sx={{ mt: 2 }}>
-                {socialLinks.map((item) => (
-                  <ArrowLink key={item.id} external href={item.href}>
-                    {item.label}
-                  </ArrowLink>
+          <Grid size={{ xs: 6, md: navColMd }} sx={{ order: { xs: 3, md: 2 } }}>
+            <FooterColumn title={t("footer.exploreTitle")}>
+              <Stack spacing={0}>
+                {exploreLinks.map((item) => (
+                  <FooterLink
+                    key={item.key}
+                    href={item.pathname ?? { pathname: "/", hash: item.hash }}
+                  >
+                    {tNav(item.key)}
+                  </FooterLink>
                 ))}
               </Stack>
+            </FooterColumn>
+          </Grid>
+
+          {hasSocial ? (
+            <Grid size={{ xs: 6, md: 2 }} sx={{ order: { xs: 4, md: 3 } }}>
+              <FooterColumn title={t("footer.socialTitle")}>
+                <Stack spacing={0}>
+                  {socialLinks.map((item) => (
+                    <FooterLink key={item.id} external href={item.href}>
+                      {item.label}
+                    </FooterLink>
+                  ))}
+                </Stack>
+              </FooterColumn>
             </Grid>
           ) : null}
 
-          <Grid size={{ xs: 6, sm: 4, md: 2 }}>
-            <Typography variant="overline" sx={{ color: "var(--primary)" }}>
-              {t("footer.legalTitle")}
-            </Typography>
-            <Stack spacing={1.25} sx={{ mt: 2 }}>
-              <ArrowLink href="/legal/terms">{t("footer.termsLink")}</ArrowLink>
-              <ArrowLink href="/legal/privacy">{t("footer.privacyLink")}</ArrowLink>
-            </Stack>
-          </Grid>
-
-          <Grid size={{ xs: 12, sm: 4, md: 3 }}>
-            <Typography variant="overline" sx={{ color: "var(--primary)" }}>
-              {t("footer.contactTitle")}
-            </Typography>
-            <Stack spacing={1.25} sx={{ mt: 2 }}>
-              {phones.map((phone) => (
-                <ArrowLink key={phone.e164} external href={whatsappHref(undefined, phone.e164)}>
-                  {phone.display}
-                </ArrowLink>
-              ))}
-              <ArrowLink external href={`mailto:${email}`}>{email}</ArrowLink>
-              <Typography sx={{ color: "var(--text-muted)", fontSize: 15, lineHeight: 1.6 }}>
-                {addressLine}
-              </Typography>
-            </Stack>
+          <Grid size={{ xs: 6, md: navColMd }} sx={{ order: { xs: 5, md: 4 } }}>
+            <FooterColumn title={t("footer.legalTitle")}>
+              <Stack spacing={0}>
+                <FooterLink href="/legal/terms">{t("footer.termsLink")}</FooterLink>
+                <FooterLink href="/legal/privacy">{t("footer.privacyLink")}</FooterLink>
+              </Stack>
+            </FooterColumn>
           </Grid>
         </Grid>
 
@@ -134,26 +259,30 @@ export default function SiteFooter({ location = null }) {
           direction={{ xs: "column", sm: "row" }}
           spacing={1.5}
           sx={{
-            mt: { xs: 6, md: 8 },
+            mt: { xs: 5, md: 7 },
             pt: 3,
             borderTop: "1px solid var(--border)",
             justifyContent: "space-between",
             alignItems: { sm: "center" },
           }}
         >
-          <Typography variant="caption" sx={{ color: "var(--text-faint)" }}>
-            © {year} DANDELA House. {t("footer.rights")}
+          <Typography variant="caption" sx={{ color: "var(--text-faint)", letterSpacing: "0.02em" }}>
+            © {year} DANDELA House — {t("footer.rights")}
           </Typography>
           <Box
             component="a"
             href="#top"
-            className="arrow-link"
-            sx={{ ...linkSx, fontSize: 13, letterSpacing: "0.04em" }}
+            sx={{
+              color: "var(--text-muted)",
+              textDecoration: "none",
+              fontSize: 13,
+              fontWeight: 500,
+              letterSpacing: "0.04em",
+              transition: "color 180ms ease",
+              "&:hover": { color: "var(--primary)" },
+            }}
           >
-            {t("footer.backToTop")}
-            <Box component="span" className="arrow" aria-hidden>
-              ↑
-            </Box>
+            {t("footer.backToTop")} ↑
           </Box>
         </Stack>
       </Container>

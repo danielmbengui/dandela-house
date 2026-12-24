@@ -17,6 +17,7 @@ import {
   THEME_STORAGE_KEY,
   canPersistPreferences,
   readConsentClient,
+  normalizeThemeMode,
   readStoredThemeClient,
 } from "@/lib/preferences";
 
@@ -26,15 +27,6 @@ const ThemeModeContext = createContext({
   resolvedMode: "light",
   setPreferencesPersistence: () => {},
 });
-
-function getSystemMode() {
-  if (typeof window === "undefined") return "light";
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function resolveMode(nextMode) {
-  return nextMode === "system" ? getSystemMode() : nextMode;
-}
 
 /** Thème MUI identique SSR + 1er rendu client (toujours clair), puis prefs utilisateur si consentement. */
 const SSR_MUI_MODE = "light";
@@ -56,30 +48,15 @@ export function ThemeModeProvider({ children }) {
     setModeState(persist ? readStoredThemeClient() : DEFAULT_THEME_MODE);
   }, []);
 
-  const applyDocumentTheme = useCallback((nextMode) => {
-    const resolved = resolveMode(nextMode);
-    document.documentElement.setAttribute("data-theme", nextMode);
-    setResolvedMode(resolved);
-    setMuiMode(resolved);
-  }, []);
-
   useEffect(() => {
-    document.documentElement.setAttribute("data-theme", mode);
+    const resolved = normalizeThemeMode(mode);
+    document.documentElement.setAttribute("data-theme", resolved);
     if (persistPreferences) {
-      window.localStorage.setItem(THEME_STORAGE_KEY, mode);
+      window.localStorage.setItem(THEME_STORAGE_KEY, resolved);
     }
-    const resolved = resolveMode(mode);
     setResolvedMode(resolved);
     setMuiMode(resolved);
   }, [mode, persistPreferences]);
-
-  useEffect(() => {
-    if (mode !== "system") return undefined;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = () => applyDocumentTheme("system");
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [mode, applyDocumentTheme]);
 
   useEffect(() => {
     if (persistPreferences) return undefined;
@@ -91,7 +68,7 @@ export function ThemeModeProvider({ children }) {
   const muiTheme = useMemo(() => buildMuiTheme(muiMode), [muiMode]);
 
   const setMode = useCallback((next) => {
-    setModeState(next);
+    setModeState(normalizeThemeMode(next));
   }, []);
 
   const value = useMemo(
