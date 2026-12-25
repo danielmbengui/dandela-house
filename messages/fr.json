@@ -29,7 +29,7 @@
       "titleA": "Dormez bien.",
       "titleB": "Vivez Luanda.",
       "subtitle": "Cinq chambres privées, calmes et climatisées, dans une maison sécurisée au Sapù, près de Calemba 2 — gardiennage armé 24h/24, ménage quotidien, garage fermé et réception sur place.",
-      "ctaBook": "Réserver sur WhatsApp",
+      "ctaBook": "Avant d'arriver",
       "ctaRooms": "Découvrir les chambres",
       "from": "À partir de",
       "perNight": "/ nuit",
@@ -497,6 +497,19 @@
     "title": "Tourist Friendly sur tourist.com",
     "intro": "DANDELA House est référencée sur tourist.com — une vitrine pour les voyageurs à la recherche d’hébergements accueillants et fiables.",
     "profileLink": "Voir notre fiche sur tourist.com"
+  },
+  "testPlan": {
+    "title": "Test plan maison (BDD)",
+    "temporary": "temporaire",
+    "intro": "Données houses_floors, houses_floor_zones, houses_floor_cells. La grille 2D respecte le repère 1/1 en bas à gauche ; la vue 3D réutilise le moteur de la page d’accueil.",
+    "apiError": "API : {message}",
+    "empty": "Aucun étage dans houses_floors / houses_floor_zones / houses_floor_cells pour cette maison, ou l’endpoint /api/houses/:uid/floor-plan n’est pas encore déployé.",
+    "floorTab": "{name} (niv. {level})",
+    "floorTabFallback": "Étage {level}",
+    "gridTitle": "Grille 2D — {name}",
+    "gridLevelFallback": "niveau {level}",
+    "rawJson": "JSON brut (étage actif)",
+    "gridOrigin": "Origine 1/1 en bas à gauche — axe X horizontal, Y vertical."
   },
   "consent": {
     "title": "Cookies",

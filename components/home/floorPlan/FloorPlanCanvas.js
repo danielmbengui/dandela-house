@@ -9,7 +9,6 @@ import {
   PresentationControls,
   Text,
 } from "@react-three/drei";
-import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { easing } from "maath";
 import * as THREE from "three";
 import {
@@ -699,10 +698,6 @@ function Scene({
           <shadowMaterial transparent opacity={palette.groundShadow} color={palette.shadow} />
         </mesh>
       </PresentationControls>
-
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={1.25} luminanceSmoothing={0.2} intensity={0.75} radius={0.72} />
-      </EffectComposer>
     </>
   );
 }

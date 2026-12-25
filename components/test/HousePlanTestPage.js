@@ -14,6 +14,7 @@ import {
 import { FLOOR_PALETTES } from "@/components/home/floorPlan/palette";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
 import { buildFloorsFromDatabase } from "@/lib/floorPlan";
+import { useTranslations } from "next-intl";
 
 const FloorPlanCanvas = dynamic(() => import("@/components/home/floorPlan/FloorPlanCanvas"), {
   ssr: false,
@@ -31,7 +32,7 @@ function zoneByUid(floor) {
   return new Map((floor.db?.zones ?? []).map((z) => [z.uid, z]));
 }
 
-function DbGrid({ floor, palette }) {
+function DbGrid({ floor, palette, gridOriginLabel }) {
   const cols = floor.db?.cols ?? floor.cols;
   const rows = floor.db?.rows ?? floor.rows;
   const cells = cellMapForFloor(floor);
@@ -103,7 +104,7 @@ function DbGrid({ floor, palette }) {
         })}
       </Box>
       <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: "block" }}>
-        Origine 1/1 en bas à gauche — axe X horizontal, Y vertical.
+        {gridOriginLabel}
       </Typography>
     </Box>
   );
@@ -113,6 +114,8 @@ function DbGrid({ floor, palette }) {
  * @param {{ payload: { floors?: object[], floors_count?: number } | null }} props
  */
 export default function HousePlanTestPage({ payload }) {
+  const t = useTranslations("testPlan");
+  const tFloor = useTranslations("home.floorPlan");
   const { resolvedMode } = useThemeMode();
   const palette = FLOOR_PALETTES[resolvedMode === "dark" ? "dark" : "light"];
 
@@ -140,12 +143,12 @@ export default function HousePlanTestPage({ payload }) {
         } else if (area.kind === "zone") {
           map[area.key] = { title: zoneLabel(floor, area.key), subtitle: area.zone || "" };
         } else if (area.kind === "stairs") {
-          map[area.key] = { title: "Escalier", subtitle: "" };
+          map[area.key] = { title: tFloor("stairs"), subtitle: "" };
         }
       }
       return map;
     },
-    [zoneLabel],
+    [zoneLabel, tFloor],
   );
 
   const canvasFloors = useMemo(
@@ -159,18 +162,15 @@ export default function HousePlanTestPage({ payload }) {
     return (
       <Container maxWidth="lg" sx={{ py: 6 }}>
         <Typography variant="h4" gutterBottom>
-          Test plan maison (BDD)
+          {t("title")}
         </Typography>
         {payload?.error ? (
           <Typography color="error" sx={{ mb: 1 }}>
-            API : {payload.error}
+            {t("apiError", { message: payload.error })}
             {payload.status ? ` (${payload.status})` : ""}
           </Typography>
         ) : null}
-        <Typography color="text.secondary">
-          Aucun étage dans `houses_floors` / `houses_floor_zones` / `houses_floor_cells` pour cette
-          maison, ou l’endpoint `/api/houses/:uid/floor-plan` n’est pas encore déployé.
-        </Typography>
+        <Typography color="text.secondary">{t("empty")}</Typography>
       </Container>
     );
   }
@@ -184,20 +184,22 @@ export default function HousePlanTestPage({ payload }) {
           sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
         >
           <Typography variant="h4" component="h1">
-            Test plan maison (BDD)
+            {t("title")}
           </Typography>
-          <Chip label="temporaire" size="small" color="warning" variant="outlined" />
+          <Chip label={t("temporary")} size="small" color="warning" variant="outlined" />
         </Stack>
         <Typography color="text.secondary" sx={{ maxWidth: 720 }}>
-          Données `houses_floors`, `houses_floor_zones`, `houses_floor_cells`. La grille 2D respecte le
-          repère 1/1 en bas à gauche ; la vue 3D réutilise le moteur de la page d’accueil.
+          {t("intro")}
         </Typography>
         <Tabs value={tab} onChange={handleTab} variant="scrollable" allowScrollButtonsMobile>
           {built.map((floor, index) => (
             <Tab
               key={floor.level}
               value={index}
-              label={`${floor.name || `Étage ${floor.level}`} (niv. ${floor.level})`}
+              label={t("floorTab", {
+                name: floor.name || t("floorTabFallback", { level: floor.level }),
+                level: floor.level,
+              })}
             />
           ))}
         </Tabs>
@@ -206,9 +208,11 @@ export default function HousePlanTestPage({ payload }) {
       <Stack spacing={4}>
         <Box>
           <Typography variant="h6" sx={{ mb: 1.5 }}>
-            Grille 2D — {active.name || `niveau ${active.level}`}
+            {t("gridTitle", {
+              name: active.name || t("gridLevelFallback", { level: active.level }),
+            })}
           </Typography>
-          <DbGrid floor={active} palette={palette} />
+          <DbGrid floor={active} palette={palette} gridOriginLabel={t("gridOrigin")} />
         </Box>
 
         <Box
@@ -235,7 +239,7 @@ export default function HousePlanTestPage({ payload }) {
         </Box>
 
         <Box component="details">
-          <summary style={{ cursor: "pointer" }}>JSON brut (étage actif)</summary>
+          <summary style={{ cursor: "pointer" }}>{t("rawJson")}</summary>
           <Box
             component="pre"
             sx={{

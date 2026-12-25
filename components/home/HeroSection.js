@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { Box, Button, Container, Grid, IconButton, Stack, Typography } from "@mui/material";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import VolumeOffRoundedIcon from "@mui/icons-material/VolumeOffRounded";
 import VolumeUpRoundedIcon from "@mui/icons-material/VolumeUpRounded";
@@ -13,7 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { EASE } from "@/components/ui/Reveal";
 import { startingPrice } from "@/lib/rooms";
 import { formatKz } from "@/lib/format";
-import { HERO_COVER_IMAGE, whatsappHref } from "@/lib/site";
+import { HERO_COVER_IMAGE } from "@/lib/site";
 import QuickBooking from "./QuickBooking";
 
 function HeroPromo({ label, unmuteLabel, muteLabel }) {
@@ -245,14 +244,12 @@ export default function HeroSection({
                   sx={{ alignItems: { xs: "stretch", sm: "center" }, mb: 4 }}
                 >
                   <Button
-                    component="a"
-                    href={whatsappHref()}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    component={Link}
+                    href={{ pathname: "/", hash: "faq" }}
                     variant="contained"
                     color="primary"
                     size="large"
-                    startIcon={<WhatsAppIcon />}
+                    endIcon={<ArrowOutwardIcon />}
                     sx={{ px: 3.5, py: 1.5, fontSize: "1rem" }}
                   >
                     {t("ctaBook")}

@@ -10,7 +10,7 @@
   "nav": {
     "home": "Home",
     "about": "The house",
-    "amenities": "Services",
+    "amenities": "Amenities",
     "gallery": "Gallery",
     "rooms": "Rooms",
     "contact": "Contact",
@@ -20,7 +20,7 @@
     "language": "Language",
     "appearance": "Appearance",
     "around": "Around the house",
-    "faq": "Questions",
+    "faq": "FAQ",
     "touristCom": "Tourist.com"
   },
   "home": {
@@ -29,7 +29,7 @@
       "titleA": "Sleep well.",
       "titleB": "Live Luanda.",
       "subtitle": "Five quiet, air-conditioned private rooms in a secure house in Sapù, near Calemba 2 — armed guards 24/7, daily housekeeping, closed garage and on-site reception.",
-      "ctaBook": "Book on WhatsApp",
+      "ctaBook": "Before you arrive",
       "ctaRooms": "Explore the rooms",
       "from": "From",
       "perNight": "/ night",
@@ -110,7 +110,7 @@
       },
       "zones": {
         "security": {
-          "name": "Surveillance",
+          "name": "Security post",
           "tag": "Security"
         },
         "kitchen": {
@@ -149,7 +149,7 @@
         "outdoor": "Terrace & balcony",
         "exterior": "Outside the house",
         "service": "Services",
-        "corridor": "Circulation",
+        "corridor": "Corridors",
         "stairs": "Stairs"
       },
       "close": "Close",
@@ -183,7 +183,7 @@
       "balconyBadge": "With balcony",
       "features": {
         "bed": "Double bed",
-        "kitchenette": "Kitchenette",
+        "kitchenette": "Equipped kitchenette",
         "ac": "Air conditioning",
         "bathroom": "Bathroom + WC",
         "tv": "Television",
@@ -372,7 +372,7 @@
     "rights": "All rights reserved.",
     "socialTitle": "Follow us",
     "exploreTitle": "Explore",
-    "contactTitle": "Contact",
+    "contactTitle": "Get in touch",
     "whatsappLabel": "WhatsApp",
     "whatsappDialogKicker": "DANDELA House",
     "whatsappDialogTitle": "Message us on WhatsApp",
@@ -497,6 +497,19 @@
     "title": "Tourist Friendly on tourist.com",
     "intro": "DANDELA House is listed on tourist.com — a showcase for travellers looking for welcoming, trustworthy stays.",
     "profileLink": "View our profile on tourist.com"
+  },
+  "testPlan": {
+    "title": "House floor plan test (database)",
+    "temporary": "temporary",
+    "intro": "Data from houses_floors, houses_floor_zones and houses_floor_cells. The 2D grid uses a 1/1 origin at the bottom left; the 3D view reuses the home page engine.",
+    "apiError": "API: {message}",
+    "empty": "No floors in houses_floors / houses_floor_zones / houses_floor_cells for this house, or the /api/houses/:uid/floor-plan endpoint is not deployed yet.",
+    "floorTab": "{name} (level {level})",
+    "floorTabFallback": "Floor {level}",
+    "gridTitle": "2D grid — {name}",
+    "gridLevelFallback": "level {level}",
+    "rawJson": "Raw JSON (active floor)",
+    "gridOrigin": "Origin 1/1 at bottom left — X horizontal, Y vertical."
   },
   "consent": {
     "title": "Cookies",

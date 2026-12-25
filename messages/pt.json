@@ -29,7 +29,7 @@
       "titleA": "Durma bem.",
       "titleB": "Viva Luanda.",
       "subtitle": "Cinco quartos privados, tranquilos e climatizados, numa casa segura no Sapù, perto de Calemba 2 — vigilância armada 24h/24, limpeza diária, garagem fechada e receção no local.",
-      "ctaBook": "Reservar no WhatsApp",
+      "ctaBook": "Antes de chegar",
       "ctaRooms": "Ver os quartos",
       "from": "A partir de",
       "perNight": "/ noite",
@@ -183,7 +183,7 @@
       "balconyBadge": "Com varanda",
       "features": {
         "bed": "Cama de casal",
-        "kitchenette": "Kitchenette",
+        "kitchenette": "Kitchenette equipada",
         "ac": "Ar condicionado",
         "bathroom": "Casa de banho + WC",
         "tv": "Televisão",
@@ -497,6 +497,19 @@
     "title": "Tourist Friendly no tourist.com",
     "intro": "A DANDELA House está no tourist.com — uma vitrine para viajantes que procuram alojamentos acolhedores e de confiança.",
     "profileLink": "Ver a nossa ficha no tourist.com"
+  },
+  "testPlan": {
+    "title": "Teste da planta da casa (base de dados)",
+    "temporary": "temporário",
+    "intro": "Dados de houses_floors, houses_floor_zones e houses_floor_cells. A grelha 2D respeita a origem 1/1 no canto inferior esquerdo; a vista 3D reutiliza o motor da página inicial.",
+    "apiError": "API: {message}",
+    "empty": "Nenhum piso em houses_floors / houses_floor_zones / houses_floor_cells para esta casa, ou o endpoint /api/houses/:uid/floor-plan ainda não está em produção.",
+    "floorTab": "{name} (nív. {level})",
+    "floorTabFallback": "Piso {level}",
+    "gridTitle": "Grelha 2D — {name}",
+    "gridLevelFallback": "nível {level}",
+    "rawJson": "JSON bruto (piso ativo)",
+    "gridOrigin": "Origem 1/1 no canto inferior esquerdo — eixo X horizontal, Y vertical."
   },
   "consent": {
     "title": "Cookies",
