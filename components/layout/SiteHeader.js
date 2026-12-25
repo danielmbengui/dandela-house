@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { useParams } from "next/navigation";
 import {
   AppBar,
   Box,
@@ -24,7 +25,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { localeFlags, routing } from "@/i18n/routing";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
 import BrandLogo from "@/components/brand/BrandLogo";
-import TouristBadge from "@/components/brand/TouristBadge";
+import PartnerBadges from "@/components/brand/PartnerBadges";
 import { rooms } from "@/lib/rooms";
 import { SITE, whatsappHref } from "@/lib/site";
 
@@ -99,10 +100,12 @@ function isNavItemActive(item, activeHash, pathname) {
   return false;
 }
 
-export default function SiteHeader() {
+/** @param {{ partnerBadges?: { kind: "tourist" | "airbnb", href: string }[], airbnbHref?: string|null }} props */
+export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
+  const params = useParams();
   const router = useRouter();
   const { mode, setMode } = useThemeMode();
   const theme = useTheme();
@@ -373,7 +376,7 @@ export default function SiteHeader() {
             pt: 2,
           }}
         >
-          <TouristBadge height={36} />
+          <PartnerBadges badges={partnerBadges} badgeVariant="verified" height={36} />
         </Box>
       </Box>
 
@@ -441,7 +444,8 @@ export default function SiteHeader() {
                   key={loc}
                   type="button"
                   onClick={() => {
-                    router.replace(pathname, { locale: loc });
+                    // `params` requis pour les routes dynamiques (ex. /rooms/[uid]).
+                    router.replace({ pathname, params }, { locale: loc });
                     close();
                   }}
                   startIcon={<LocaleFlag locale={loc} />}
@@ -617,7 +621,7 @@ export default function SiteHeader() {
 
           <Button
             component="a"
-            href={whatsappHref()}
+            href={String(airbnbHref ?? "").trim() || whatsappHref()}
             target="_blank"
             rel="noopener noreferrer"
             variant="contained"

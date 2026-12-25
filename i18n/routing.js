@@ -22,6 +22,7 @@ export const routing = defineRouting({
       en: "/tourist-com",
       pt: "/tourist-com",
     },
+    "/rooms/[uid]": "/rooms/[uid]",
   },
 });
 

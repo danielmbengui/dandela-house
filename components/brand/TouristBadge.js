@@ -10,6 +10,7 @@ import { TOURIST_PROFILE_URL, touristBadgeSrc } from "@/lib/tourist";
  * @param {{ height?: number, width?: number, badgeVariant?: "verified" | "award" }} props
  */
 export default function TouristBadge({
+  href = TOURIST_PROFILE_URL,
   height = 36,
   width,
   badgeVariant = "verified",

@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
+import VitrineAddress from "@/components/location/VitrineAddress";
 import { SITE } from "@/lib/site";
 
 const POINTS = [
@@ -133,7 +134,7 @@ export default function LocationSection({ location = null }) {
               <GlassCard sx={{ mt: 4, p: cardPadding }}>
                 <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", mb: 2.5 }}>
                   <PlaceOutlinedIcon sx={{ color: "var(--primary)", mt: "2px" }} />
-                  <Typography sx={{ lineHeight: 1.6 }}>{addressLine}</Typography>
+                  <VitrineAddress addressLine={addressLine} multiline={false} />
                 </Stack>
                 <Grid container spacing={1.5}>
                   {(apiPoints ?? POINTS.map(({ key }) => ({ key, label: t(`points.${key}.label`), value: t(`points.${key}.value`) }))).map(
@@ -141,27 +142,27 @@ export default function LocationSection({ location = null }) {
                       const preset = POINTS.find((p) => p.key === point.key);
                       const Icon = preset?.Icon ?? PlaceOutlinedIcon;
                       return (
-                    <Grid key={point.key} size={{ xs: 12, sm: 6 }}>
-                      <Stack
-                        direction="row"
-                        spacing={1.5}
-                        sx={{
-                          alignItems: "center",
-                          p: 2.25,
-                          borderRadius: { xs: 3, md: "12px" },
-                          bgcolor: "var(--surface)",
-                          border: "1px solid var(--border)",
-                        }}
-                      >
-                        <Icon sx={{ color: "var(--primary)" }} fontSize="small" />
-                        <Box sx={{ flex: 1 }}>
-                          <Typography variant="body2">{point.label}</Typography>
-                        </Box>
-                        <Typography className="font-serif" sx={{ fontSize: "1.15rem", color: "var(--text)" }}>
-                          {point.value}
-                        </Typography>
-                      </Stack>
-                    </Grid>
+                        <Grid key={point.key} size={{ xs: 12, sm: 6 }}>
+                          <Stack
+                            direction="row"
+                            spacing={1.5}
+                            sx={{
+                              alignItems: "center",
+                              p: 2.25,
+                              borderRadius: { xs: 3, md: "12px" },
+                              bgcolor: "var(--surface)",
+                              border: "1px solid var(--border)",
+                            }}
+                          >
+                            <Icon sx={{ color: "var(--primary)" }} fontSize="small" />
+                            <Box sx={{ flex: 1 }}>
+                              <Typography variant="body2">{point.label}</Typography>
+                            </Box>
+                            <Typography className="font-serif" sx={{ fontSize: "1.15rem", color: "var(--text)" }}>
+                              {point.value}
+                            </Typography>
+                          </Stack>
+                        </Grid>
                       );
                     },
                   )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
@@ -7,25 +8,39 @@ import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
+import WhatsAppContactsDialog from "@/components/contact/WhatsAppContactsDialog";
 import Reveal from "@/components/ui/Reveal";
-import { SITE, whatsappHref } from "@/lib/site";
+import { airbnbListingHref } from "@/lib/airbnb";
+import { SITE } from "@/lib/site";
+import { resolveWhatsAppContacts } from "@/lib/whatsappContacts";
 import { cardRadius } from "@/components/ui/GlassCard";
 
 const CREAM = "#f3ede2";
 
 /**
- * @param {{ location?: { placeName?: string, addressLine?: string, mapsHref?: string, mapsEmbedSrc?: string, phones?: { display: string, e164: string }[], email?: string }|null }} props
+ * @param {{
+ *   location?: { placeName?: string, addressLine?: string, addressLines?: string[], country?: { code: string, name: string, flag: string }|null, mapsHref?: string, mapsEmbedSrc?: string, phones?: { display: string, e164: string }[], email?: string, airbnbHref?: string|null, footerWhatsAppContacts?: { id: string, label: string, href: string }[] }|null,
+ *   receptionHoursLine?: string|null,
+ * }} props
  */
-export default function BookingCtaSection({ location = null }) {
+export default function BookingCtaSection({ location = null, receptionHoursLine = null }) {
   const t = useTranslations("home.cta");
+  const tBooking = useTranslations("home.booking");
+  const tFooter = useTranslations("footer");
   const tLoc = useTranslations("home.location");
+  const [whatsappDialogOpen, setWhatsappDialogOpen] = useState(false);
   const placeName = location?.placeName?.trim() || SITE.mapsPlaceName;
   const addressLine = location?.addressLine?.trim() || tLoc("address");
   const mapsEmbedSrc = location?.mapsEmbedSrc?.trim() || SITE.mapsEmbedSrc;
   const mapsHref = location?.mapsHref?.trim() || SITE.mapsHref;
-  const phones = location?.phones?.length ? location.phones : SITE.phones;
   const email = location?.email?.trim() || SITE.email;
-
+  const airbnbLink = useMemo(
+    () => airbnbListingHref(String(location?.airbnbHref ?? "").trim()),
+    [location?.airbnbHref],
+  );
+  const whatsappContacts = useMemo(() => resolveWhatsAppContacts(location), [location]);
+  const hasWhatsapp = whatsappContacts.length > 0;
+  const hoursLine = receptionHoursLine?.trim() || t("hours");
   return (
     <Box component="section" id="contact" className="section-anchor" sx={{ py: { xs: 6, md: 10 } }}>
       <Container maxWidth="lg">
@@ -79,7 +94,14 @@ export default function BookingCtaSection({ location = null }) {
                 <Stack direction="row" spacing={1.5} sx={{ alignItems: "flex-start", flex: 1 }}>
                   <PlaceOutlinedIcon sx={{ color: "var(--primary)", mt: "2px", flexShrink: 0 }} />
                   <Box>
-                    <Typography sx={{ fontWeight: 600, lineHeight: 1.35, mb: 0.5 }}>
+                    <Typography
+                      sx={{
+                        fontWeight: 600,
+                        lineHeight: 1.35,
+                        mb: 0.5,
+                        color: "var(--font-color)",
+                      }}
+                    >
                       {placeName}
                     </Typography>
                     <Typography sx={{ color: "var(--text-muted)", lineHeight: 1.6 }}>
@@ -150,60 +172,84 @@ export default function BookingCtaSection({ location = null }) {
                 {t("subtitle")}
               </Typography>
 
-              <Stack spacing={1.5} sx={{ alignItems: "center" }}>
-                <Stack
-                  direction={{ xs: "column", sm: "row" }}
-                  spacing={1.5}
-                  sx={{ justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}
-                >
-                  {phones.map((phone, index) => (
-                    <Button
-                      key={phone.e164}
-                      component="a"
-                      href={whatsappHref(undefined, phone.e164)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      variant={index === 0 ? "contained" : "outlined"}
-                      color={index === 0 ? "primary" : "inherit"}
-                      size="large"
-                      startIcon={<WhatsAppIcon />}
-                      aria-label={`${t("whatsapp")} ${phone.display}`}
-                      sx={{
-                        px: 2.5,
-                        py: 1.4,
-                        fontSize: "0.98rem",
-                        ...(index === 0
-                          ? {}
-                          : {
-                              color: CREAM,
-                              borderColor: "rgba(243,237,226,0.35)",
-                              "&:hover": { borderColor: CREAM, bgcolor: "rgba(243,237,226,0.08)" },
-                            }),
-                      }}
-                    >
-                      {phone.display}
-                    </Button>
-                  ))}
-                </Stack>
-                <Button
-                  component="a"
-                  href={`mailto:${email}`}
-                  variant="text"
-                  size="large"
-                  startIcon={<MailOutlineRoundedIcon />}
-                  sx={{ color: CREAM, px: 2.5, py: 1.5, "&:hover": { bgcolor: "rgba(243,237,226,0.08)" } }}
-                >
-                  {t("email")}
-                </Button>
+              <Stack
+                direction={{ xs: "column", sm: "row" }}
+                spacing={1.5}
+                sx={{ justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}
+              >
+                {airbnbLink ? (
+                  <Button
+                    component="a"
+                    href={airbnbLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                    className="arrow-link"
+                    endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 18 }} />}
+                    sx={{ px: 3, py: 1.4, textTransform: "none", fontWeight: 600 }}
+                  >
+                    {tBooking("reserveAirbnb")}
+                  </Button>
+                ) : null}
+                {hasWhatsapp ? (
+                  <Button
+                    type="button"
+                    variant={airbnbLink ? "outlined" : "contained"}
+                    color={airbnbLink ? "inherit" : "primary"}
+                    size="large"
+                    startIcon={<WhatsAppIcon />}
+                    onClick={() => setWhatsappDialogOpen(true)}
+                    sx={{
+                      px: 3,
+                      py: 1.4,
+                      textTransform: "none",
+                      fontWeight: 600,
+                      ...(airbnbLink
+                        ? {
+                            color: CREAM,
+                            borderColor: "rgba(243,237,226,0.35)",
+                            "&:hover": { borderColor: CREAM, bgcolor: "rgba(243,237,226,0.08)" },
+                          }
+                        : {}),
+                    }}
+                  >
+                    {tFooter("whatsappLabel")}
+                  </Button>
+                ) : null}
               </Stack>
 
+              <Button
+                component="a"
+                href={`mailto:${email}`}
+                variant="text"
+                size="large"
+                startIcon={<MailOutlineRoundedIcon />}
+                sx={{
+                  mt: 2,
+                  color: CREAM,
+                  px: 2.5,
+                  py: 1.5,
+                  "&:hover": { bgcolor: "rgba(243,237,226,0.08)" },
+                }}
+              >
+                {t("email")}
+              </Button>
+
               <Typography variant="caption" sx={{ display: "block", mt: 4, color: "rgba(243,237,226,0.6)" }}>
-                {t("hours")}
+                {hoursLine}
               </Typography>
             </Box>
           </Reveal>
         </Stack>
       </Container>
+
+      <WhatsAppContactsDialog
+        open={whatsappDialogOpen}
+        onClose={() => setWhatsappDialogOpen(false)}
+        contacts={whatsappContacts}
+      />
     </Box>
   );
 }

@@ -44,7 +44,10 @@ export default async function LocaleLayout({ children, params }) {
   return (
     <AppProviders locale={locale} messages={messages} timeZone={timeZone}>
       <DocumentLang locale={locale} />
-      <SiteHeader />
+      <SiteHeader
+        partnerBadges={entityLocation?.partnerBadges ?? []}
+        airbnbHref={entityLocation?.airbnbHref ?? null}
+      />
       <main className="w-full max-w-full overflow-x-clip pt-16 md:pt-[76px]">
         {children}
       </main>

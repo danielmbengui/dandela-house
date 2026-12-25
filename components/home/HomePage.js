@@ -14,26 +14,43 @@ import { bannerTextForLocale, fetchEntityBanners, receptionHoursFromBanners } fr
 import { fetchHouseGalleryImages, resolveGalleryImages } from "@/lib/api/galleries";
 import { fetchEntityLocation } from "@/lib/api/location";
 import { fetchHouseFloorPlan } from "@/lib/api/floorPlan";
-import { fetchReceptionHoursLabel } from "@/lib/api/openingHours";
+import { fetchReceptionHoursDisplay } from "@/lib/api/openingHours";
+import { WEEKDAY_ISO_TO_KEY } from "@/lib/openingHoursDisplay";
 import { fetchHouseMinRoomPrice } from "@/lib/api/pricings";
-import { fetchHomeRooms, fetchHouseCommonPlaces, minHomeRoomPrice } from "@/lib/api/rooms";
+import {
+  fetchBookableRoomCards,
+  fetchHomeRooms,
+  fetchHouseCommonPlaces,
+  mergeRoomCapacityFields,
+  minHomeRoomPrice,
+} from "@/lib/api/rooms";
 import { homeRooms, startingPrice as fallbackStartingPrice } from "@/lib/rooms";
 
 export default async function HomePage() {
   const locale = await getLocale();
-  const [entityBanners, apiRooms, entityLocation, apiGallery, commonPlaces, floorPlan, priceSummary, receptionHoursApi] =
+  const tOpeningHours = await getTranslations("home.openingHours");
+  const openingHoursCopy = {
+    t: (key, values) => tOpeningHours(key, values),
+    weekday: (isoDay) => tOpeningHours(`weekdays.${WEEKDAY_ISO_TO_KEY[isoDay]}`),
+  };
+
+  const [entityBanners, apiRooms, bookableRooms, entityLocation, apiGallery, commonPlaces, floorPlan, priceSummary, receptionHoursDisplay] =
     await Promise.all([
       fetchEntityBanners(locale),
       fetchHomeRooms(),
+      fetchBookableRoomCards(),
       fetchEntityLocation(locale),
       fetchHouseGalleryImages(),
       fetchHouseCommonPlaces(),
       fetchHouseFloorPlan(),
       fetchHouseMinRoomPrice(),
-      fetchReceptionHoursLabel(locale),
+      fetchReceptionHoursDisplay(locale, openingHoursCopy),
     ]);
   const galleryImages = resolveGalleryImages(apiGallery);
-  const roomsForHome = apiRooms.length ? apiRooms : homeRooms;
+  const roomsForHome = mergeRoomCapacityFields(
+    apiRooms.length ? apiRooms : homeRooms,
+    bookableRooms,
+  );
   let marqueeItems = entityBanners
     .map((row) => bannerTextForLocale(row, locale))
     .filter(Boolean);
@@ -48,19 +65,26 @@ export default async function HomePage() {
     minHomeRoomPrice(roomsForHome) ??
     fallbackStartingPrice;
   const heroReceptionHours =
-    receptionHoursApi ?? receptionHoursFromBanners(entityBanners, locale);
+    receptionHoursDisplay?.short ?? receptionHoursFromBanners(entityBanners, locale);
+  const receptionHoursCta = receptionHoursDisplay?.cta ?? null;
+  const receptionHoursFaq = receptionHoursDisplay?.faq ?? null;
 
   return (
     <div className="home-page-sans">
-      <HeroSection startingPriceKz={heroStartingPrice} receptionHours={heroReceptionHours} />
+      <HeroSection
+        startingPriceKz={heroStartingPrice}
+        receptionHours={heroReceptionHours}
+        bookingRooms={roomsForHome}
+        airbnbHref={entityLocation?.airbnbHref ?? null}
+      />
       <MarqueeStrip items={marqueeItems} />
       <FloorPlanSection rooms={roomsForHome} commons={commonPlaces} floorPlan={floorPlan} />
-      <RoomsSection rooms={roomsForHome} />
+      <RoomsSection rooms={roomsForHome} airbnbHref={entityLocation?.airbnbHref ?? null} />
       <VideoTourSection />
       <ExperienceSection />
       <GallerySection images={galleryImages} />
       <LocationSection location={entityLocation} />
-      <ReviewsSection />
+      <ReviewsSection location={entityLocation} />
       <FaqSection />
       <BookingCtaSection location={entityLocation} />
     </div>

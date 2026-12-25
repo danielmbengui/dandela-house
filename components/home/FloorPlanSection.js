@@ -11,7 +11,7 @@ import { cardRadius } from "@/components/ui/GlassCard";
 import PlaceDialog from "@/components/home/floorPlan/PlaceDialog";
 import { FLOOR_PALETTES, LEGEND_TONES } from "@/components/home/floorPlan/palette";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
-import { buildHomeFloors, dbZoneI18nKey, normalizeFloorZoneType } from "@/lib/floorPlan";
+import { buildHomeFloors, dbZoneI18nKey, findRoomOnFloorPlan, normalizeFloorZoneType } from "@/lib/floorPlan";
 import { formatKz } from "@/lib/format";
 import { homeRooms } from "@/lib/rooms";
 
@@ -68,10 +68,25 @@ function ToneBar({ color }) {
 }
 
 /**
- * @param {{ rooms?: typeof homeRooms, commons?: object[], floorPlan?: { floors?: object[] } | null }} props
+ * @param {{
+ *   rooms?: typeof homeRooms,
+ *   commons?: object[],
+ *   floorPlan?: { floors?: object[] } | null,
+ *   featuredRoom?: { id?: string, slug?: string, name?: string, floor?: number|null } | null,
+ *   variant?: "home" | "room",
+ *   sectionId?: string,
+ * }} props
  */
-export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan }) {
+export default function FloorPlanSection({
+  rooms: roomsProp,
+  commons,
+  floorPlan,
+  featuredRoom = null,
+  variant = "home",
+  sectionId = "floor-plan",
+}) {
   const t = useTranslations("home.floorPlan");
+  const tRoomHeading = useTranslations("roomDetail.floorPlan");
   const tRooms = useTranslations("home.rooms");
   const { resolvedMode } = useThemeMode();
   const reducedMotion = useReducedMotion();
@@ -147,14 +162,24 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
     });
   }, [rooms, commons, floorPlan, floorName, zoneTypeLabel, areaZoneType, zoneAreaTitle]);
 
+  const pinned = useMemo(
+    () => (featuredRoom ? findRoomOnFloorPlan(floors, featuredRoom) : null),
+    [floors, featuredRoom],
+  );
+  const pinnedKey = pinned ? `place:${pinned.placeId}` : null;
+
   const [activeLevel, setActiveLevel] = useState(null);
   const [hoveredKey, setHoveredKey] = useState(null);
   /** Lieu de la fiche ; conservé après fermeture pour que le dialogue ne se vide pas pendant sa sortie. */
   const [selected, setSelected] = useState(null);
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  // Par défaut : le rez-de-chaussée (on entre par là), sinon l'étage le plus bas.
-  const defaultLevel = floors.find((floor) => floor.level === 0)?.level ?? floors[0]?.level ?? 0;
+  // Accueil : rez-de-chaussée par défaut. Fiche chambre : étage de la chambre mise en avant.
+  const defaultLevel =
+    pinned?.level ??
+    floors.find((floor) => floor.level === 0)?.level ??
+    floors[0]?.level ??
+    0;
   const active = floors.find((floor) => floor.level === activeLevel) ??
     floors.find((floor) => floor.level === defaultLevel) ??
     floors[0];
@@ -194,10 +219,26 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
     [areaZoneType, zoneTypeLabel],
   );
 
-  if (!active) return null;
+  const noop = useCallback(() => {}, []);
+  const isRoomFocus = variant === "room";
 
-  const highlightKey = hoveredKey ?? (dialogOpen && selected ? `place:${selected.place.id}` : null);
-  const legendTones = LEGEND_TONES.filter((tone) => active.areas.some((area) => area.tone === tone));
+  if (isRoomFocus && !pinned) return null;
+
+  const focusFloor = isRoomFocus && pinned ? floors.find((f) => f.level === pinned.level) : null;
+  const canvasFloors = focusFloor ? [focusFloor] : floors;
+  const canvasActive = focusFloor ?? active;
+
+  if (!canvasActive) return null;
+
+  const highlightKey = isRoomFocus
+    ? pinnedKey
+    : hoveredKey ??
+      (dialogOpen && selected ? `place:${selected.place.id}` : null) ??
+      pinnedKey;
+
+  const legendTones = isRoomFocus
+    ? ["room"]
+    : LEGEND_TONES.filter((tone) => canvasActive.areas.some((area) => area.tone === tone));
 
   const rowSx = (key, interactive, tone) => {
     const exterior = tone === "exterior";
@@ -224,19 +265,25 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
     };
   };
 
+  const heading = variant === "room" ? tRoomHeading : t;
+  const headingSubtitle =
+    variant === "room" && featuredRoom?.name
+      ? heading("subtitle", { name: featuredRoom.name })
+      : heading("subtitle");
+
   return (
-    <Box component="section" id="floor-plan" className="section-anchor" sx={{ py: { xs: 8, md: 12 } }}>
+    <Box component="section" id={sectionId} className="section-anchor" sx={{ py: { xs: 8, md: 12 } }}>
       <Container maxWidth="lg">
         <SectionHeading
-          index="00"
-          kicker={t("kicker")}
-          title={t("title")}
-          subtitle={t("subtitle")}
+          index={variant === "home" ? "00" : undefined}
+          kicker={heading("kicker")}
+          title={heading("title")}
+          subtitle={headingSubtitle}
           sx={{ mb: { xs: 4, md: 5 } }}
         />
 
         <Grid container spacing={{ xs: 3, md: 4 }}>
-          <Grid size={{ xs: 12, md: 8 }}>
+          <Grid size={{ xs: 12, md: isRoomFocus ? 12 : 8 }}>
             <Box
               ref={cardRef}
               sx={{
@@ -259,16 +306,17 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
                   }
                 >
                   <FloorPlanCanvas
-                    floors={floors}
-                    activeLevel={active.level}
+                    floors={canvasFloors}
+                    activeLevel={canvasActive.level}
                     palette={palette}
                     mode={mode}
                     highlightKey={highlightKey}
                     running={visible}
-                    animate={!reducedMotion}
-                    onSelectPlace={selectPlace}
-                    onSelectFloor={selectFloor}
-                    onHover={setHoveredKey}
+                    animate={!reducedMotion && !isRoomFocus}
+                    placesInteractive={!isRoomFocus}
+                    onSelectPlace={isRoomFocus ? noop : selectPlace}
+                    onSelectFloor={isRoomFocus ? noop : selectFloor}
+                    onHover={isRoomFocus ? noop : setHoveredKey}
                   />
                 </CanvasBoundary>
               ) : null}
@@ -289,11 +337,11 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
                   pointerEvents: "none",
                 }}
               >
-                {active.name?.trim() || floorName(active.level)}
+                {canvasActive.name?.trim() || floorName(canvasActive.level)}
               </Typography>
 
               {/* Sélecteur d'étage, du plus bas au plus haut : le rez-de-chaussée d'abord */}
-              {floors.length > 1 ? (
+              {!isRoomFocus && floors.length > 1 ? (
                 <Stack
                   role="group"
                   aria-label={t("floorsLabel")}
@@ -347,23 +395,37 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
                   pointerEvents: "none",
                 }}
               >
-                {t(active.places.length ? "hint" : "hintStairs")}
+                {isRoomFocus
+                  ? tRoomHeading("hint")
+                  : t(canvasActive.places.length ? "hint" : "hintStairs")}
               </Typography>
             </Box>
 
             {/* Légende : mêmes couleurs que la maquette */}
-            <Stack direction="row" sx={{ flexWrap: "wrap", gap: { xs: 1.5, md: 2.5 }, mt: 2 }}>
-              {legendTones.map((tone) => (
-                <Stack key={tone} direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
-                  <Swatch color={palette.tones[tone]} />
-                  <Typography variant="caption" sx={{ color: "var(--text-muted)" }}>
-                    {t(`legend.${tone}`)}
-                  </Typography>
-                </Stack>
-              ))}
-            </Stack>
+            {!isRoomFocus ? (
+              <Stack direction="row" sx={{ flexWrap: "wrap", gap: { xs: 1.5, md: 2.5 }, mt: 2 }}>
+                {legendTones.map((tone) => (
+                  <Stack key={tone} direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+                    <Swatch color={palette.tones[tone]} />
+                    <Typography variant="caption" sx={{ color: "var(--text-muted)" }}>
+                      {t(`legend.${tone}`)}
+                    </Typography>
+                  </Stack>
+                ))}
+              </Stack>
+            ) : (
+              <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", mt: 2 }}>
+                <Swatch color={palette.tones.room} />
+                <Typography variant="caption" sx={{ color: "var(--text-muted)" }}>
+                  {featuredRoom?.name
+                    ? tRoomHeading("legendHighlighted", { name: featuredRoom.name })
+                    : t(`legend.room`)}
+                </Typography>
+              </Stack>
+            )}
           </Grid>
 
+          {!isRoomFocus ? (
           <Grid size={{ xs: 12, md: 4 }}>
             <Typography variant="overline" sx={{ color: "var(--primary)" }}>
               {t("onThisFloor")}
@@ -432,22 +494,25 @@ export default function FloorPlanSection({ rooms: roomsProp, commons, floorPlan 
               })}
             </Stack>
           </Grid>
+          ) : null}
         </Grid>
       </Container>
 
-      <PlaceDialog
-        open={dialogOpen}
-        onClose={() => setDialogOpen(false)}
-        place={selected?.place ?? null}
-        kicker={
-          selected
-            ? `${placeZoneTypeOnFloor(
-                floors.find((f) => f.level === selected.level) ?? active,
-                selected.place.id,
-              )} · ${floorName(selected.level)}`
-            : ""
-        }
-      />
+      {!isRoomFocus ? (
+        <PlaceDialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          place={selected?.place ?? null}
+          kicker={
+            selected
+              ? `${placeZoneTypeOnFloor(
+                  floors.find((f) => f.level === selected.level) ?? active,
+                  selected.place.id,
+                )} · ${floorName(selected.level)}`
+              : ""
+          }
+        />
+      ) : null}
     </Box>
   );
 }

@@ -1,14 +1,18 @@
 "use client";
 
+import { useState } from "react";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
 import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
-import { Box, Button, Container, Grid, Stack, Typography } from "@mui/material";
+import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import { Box, Container, Grid, Stack, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import BrandLogo from "@/components/brand/BrandLogo";
-import TouristBadge from "@/components/brand/TouristBadge";
-import { SITE, whatsappHref } from "@/lib/site";
+import PartnerBadges from "@/components/brand/PartnerBadges";
+import WhatsAppContactsDialog from "@/components/contact/WhatsAppContactsDialog";
+import { SITE } from "@/lib/site";
+import { resolveWhatsAppContacts } from "@/lib/whatsappContacts";
 
 const exploreLinks = [
   { key: "rooms", hash: "rooms" },
@@ -54,6 +58,23 @@ function FooterLink({ href, external, children }) {
   );
 }
 
+const footerTextButtonSx = {
+  color: "var(--text-muted)",
+  fontSize: 15,
+  lineHeight: 1.45,
+  py: 0.45,
+  px: 0,
+  border: 0,
+  bgcolor: "transparent",
+  cursor: "pointer",
+  textAlign: "left",
+  font: "inherit",
+  width: "fit-content",
+  maxWidth: "100%",
+  transition: "color 180ms ease",
+  "&:hover": { color: "var(--primary)" },
+};
+
 function FooterColumn({ title, children }) {
   return (
     <Box>
@@ -68,13 +89,16 @@ function FooterColumn({ title, children }) {
 /** @param {{ location?: Awaited<ReturnType<typeof import("@/lib/api/location").fetchEntityLocation>> | null }} props */
 export default function SiteFooter({ location = null }) {
   const t = useTranslations();
-  const tLoc = useTranslations("home.location");
   const tNav = useTranslations("nav");
-  const year = new Date().getFullYear();
+  const tLoc = useTranslations("home.location");
+  const [whatsappDialogOpen, setWhatsappDialogOpen] = useState(false);
+  const year = 2026;
 
   const addressLine = location?.addressLine?.trim() || tLoc("address");
   const mapsHref = location?.mapsHref?.trim() || SITE.mapsHref;
-  const socialLinks = location?.socialLinks ?? [];
+  const socialLinks = [...(location?.socialLinks ?? [])].sort(
+    (a, b) => (a?.displayOrder ?? 0) - (b?.displayOrder ?? 0),
+  );
   const hasSocial = socialLinks.length > 0;
 
   const footerContacts =
@@ -94,6 +118,11 @@ export default function SiteFooter({ location = null }) {
             href: `mailto:${SITE.email}`,
           },
         ];
+
+  const phoneContacts = footerContacts.filter((item) => item.type === "phone");
+  const emailContacts = footerContacts.filter((item) => item.type === "email");
+  const whatsappContacts = resolveWhatsAppContacts(location);
+  const hasWhatsapp = whatsappContacts.length > 0;
 
   const navColMd = hasSocial ? 2 : 3;
 
@@ -146,7 +175,11 @@ export default function SiteFooter({ location = null }) {
               {t("footer.tagline")}
             </Typography>
             <Box sx={{ mt: 3 }}>
-              <TouristBadge badgeVariant="award" width={120} />
+              <PartnerBadges
+                badges={location?.partnerBadges ?? []}
+                badgeVariant="award"
+                awardWidth={120}
+              />
             </Box>
           </Grid>
 
@@ -162,28 +195,67 @@ export default function SiteFooter({ location = null }) {
           >
             <FooterColumn title={t("footer.contactTitle")}>
               <Stack spacing={1.75}>
-                {footerContacts.map((item) => {
-                  const Icon = item.type === "email" ? EmailOutlinedIcon : PhoneOutlinedIcon;
-                  return (
+                {phoneContacts.map((item) => (
+                  <Box
+                    key={item.id}
+                    sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, minWidth: 0 }}
+                  >
+                    <PhoneOutlinedIcon
+                      sx={{
+                        fontSize: 18,
+                        mt: 0.35,
+                        color: "var(--primary)",
+                        flexShrink: 0,
+                      }}
+                      aria-hidden
+                    />
+                    <FooterLink external href={item.href}>
+                      {item.label}
+                    </FooterLink>
+                  </Box>
+                ))}
+                {hasWhatsapp ? (
+                  <Box
+                    sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, minWidth: 0 }}
+                  >
+                    <WhatsAppIcon
+                      sx={{
+                        fontSize: 18,
+                        mt: 0.35,
+                        color: "var(--primary)",
+                        flexShrink: 0,
+                      }}
+                      aria-hidden
+                    />
                     <Box
-                      key={item.id}
-                      sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, minWidth: 0 }}
+                      component="button"
+                      type="button"
+                      onClick={() => setWhatsappDialogOpen(true)}
+                      sx={footerTextButtonSx}
                     >
-                      <Icon
-                        sx={{
-                          fontSize: 18,
-                          mt: 0.35,
-                          color: "var(--primary)",
-                          flexShrink: 0,
-                        }}
-                        aria-hidden
-                      />
-                      <FooterLink external href={item.href}>
-                        {item.label}
-                      </FooterLink>
+                      {t("footer.whatsappLabel")}
                     </Box>
-                  );
-                })}
+                  </Box>
+                ) : null}
+                {emailContacts.map((item) => (
+                  <Box
+                    key={item.id}
+                    sx={{ display: "flex", alignItems: "flex-start", gap: 1.25, minWidth: 0 }}
+                  >
+                    <EmailOutlinedIcon
+                      sx={{
+                        fontSize: 18,
+                        mt: 0.35,
+                        color: "var(--primary)",
+                        flexShrink: 0,
+                      }}
+                      aria-hidden
+                    />
+                    <FooterLink external href={item.href}>
+                      {item.label}
+                    </FooterLink>
+                  </Box>
+                ))}
                 <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.25 }}>
                   <PlaceOutlinedIcon
                     sx={{ fontSize: 18, mt: 0.35, color: "var(--primary)", flexShrink: 0 }}
@@ -193,25 +265,6 @@ export default function SiteFooter({ location = null }) {
                     {addressLine}
                   </FooterLink>
                 </Box>
-                <Button
-                  component="a"
-                  href={whatsappHref()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="contained"
-                  color="primary"
-                  size="small"
-                  sx={{
-                    mt: 0.5,
-                    alignSelf: "flex-start",
-                    borderRadius: "999px",
-                    textTransform: "none",
-                    fontWeight: 600,
-                    px: 2.25,
-                  }}
-                >
-                  {tNav("contactCta")}
-                </Button>
               </Stack>
             </FooterColumn>
           </Grid>
@@ -286,6 +339,12 @@ export default function SiteFooter({ location = null }) {
           </Box>
         </Stack>
       </Container>
+
+      <WhatsAppContactsDialog
+        open={whatsappDialogOpen}
+        onClose={() => setWhatsappDialogOpen(false)}
+        contacts={whatsappContacts}
+      />
     </Box>
   );
 }

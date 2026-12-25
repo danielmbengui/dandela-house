@@ -206,7 +206,7 @@ function Area({ floor, area, palette, presence, floorActive, highlighted, onPath
             : undefined
         }
         onPointerOver={
-          floorActive && !isExterior
+          floorActive && !isExterior && onHover
             ? (event) => {
                 event.stopPropagation();
                 onHover(area.key);
@@ -215,7 +215,7 @@ function Area({ floor, area, palette, presence, floorActive, highlighted, onPath
             : undefined
         }
         onPointerOut={
-          floorActive
+          floorActive && onHover
             ? () => {
                 onHover(null);
                 setCursor(gl, "");
@@ -490,6 +490,7 @@ function Floor({
   palette,
   highlightKey,
   animate,
+  placesInteractive = true,
   onSelectPlace,
   onSelectFloor,
   onHover,
@@ -533,9 +534,11 @@ function Floor({
       ))}
       {floor.areas.map((area) => {
         let onSelect = null;
-        if (area.kind === "place") onSelect = () => onSelectPlace(area.placeId);
-        else if (area.kind === "stairs" && floor.stairsTarget !== null) {
-          onSelect = () => onSelectFloor(floor.stairsTarget);
+        if (placesInteractive) {
+          if (area.kind === "place") onSelect = () => onSelectPlace(area.placeId);
+          else if (area.kind === "stairs" && floor.stairsTarget !== null) {
+            onSelect = () => onSelectFloor(floor.stairsTarget);
+          }
         }
         return (
           <Area
@@ -549,7 +552,7 @@ function Floor({
             onPath={area.cells.some((cell) => pathCells.has(cell.col + ":" + cell.row))}
             text={floor.texts[area.key]}
             onSelect={onSelect}
-            onHover={onHover}
+            onHover={placesInteractive ? onHover : null}
           />
         );
       })}
@@ -593,6 +596,7 @@ function Scene({
   mode,
   highlightKey,
   animate,
+  placesInteractive = true,
   onSelectPlace,
   onSelectFloor,
   onHover,
@@ -683,6 +687,7 @@ function Scene({
             palette={palette}
             highlightKey={highlightKey}
             animate={animate}
+            placesInteractive={placesInteractive}
             onSelectPlace={onSelectPlace}
             onSelectFloor={onSelectFloor}
             onHover={onHover}
@@ -706,6 +711,7 @@ function Scene({
  * @param {{
  *   floors: object[], activeLevel: number, palette: object, mode: 'light' | 'dark',
  *   highlightKey: string | null, running: boolean, animate: boolean,
+ *   placesInteractive?: boolean,
  *   onSelectPlace: (placeId: string) => void, onSelectFloor: (level: number) => void,
  *   onHover: (key: string | null) => void,
  * }} props

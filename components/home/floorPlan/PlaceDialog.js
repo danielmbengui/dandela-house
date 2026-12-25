@@ -5,7 +5,9 @@ import { Box, Button, Chip, Dialog, DialogContent, IconButton, Stack, Typography
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { formatKz } from "@/lib/format";
+import { roomDetailHref } from "@/lib/rooms";
 import { whatsappHref } from "@/lib/site";
 
 function isAbsoluteUrl(src) {
@@ -43,6 +45,8 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
   const isRoom = place?.type === "room";
   const bookable = isRoom && data && !data.comingSoon;
   const body = data?.description?.trim() || (isRoom ? tRooms("subtitle") : "");
+
+  const detailHref = isRoom ? roomDetailHref(data) : null;
 
   const bookHref = bookable
     ? whatsappHref(
@@ -137,18 +141,32 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
                 ))}
               </Stack>
 
-              <Button
-                component="a"
-                href={bookHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="contained"
-                color="primary"
-                startIcon={<WhatsAppIcon />}
-                sx={{ alignSelf: "flex-start", mt: 0.5 }}
-              >
-                {tRooms("book")}
-              </Button>
+              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 0.5, flexWrap: "wrap" }}>
+                {detailHref ? (
+                  <Button
+                    component={Link}
+                    href={detailHref}
+                    variant="contained"
+                    color="primary"
+                    onClick={onClose}
+                    sx={{ alignSelf: "flex-start", textTransform: "none", fontWeight: 600 }}
+                  >
+                    {tRooms("viewRoom")}
+                  </Button>
+                ) : null}
+                <Button
+                  component="a"
+                  href={bookHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant={detailHref ? "outlined" : "contained"}
+                  color="primary"
+                  startIcon={<WhatsAppIcon />}
+                  sx={{ alignSelf: "flex-start", textTransform: "none", fontWeight: 600 }}
+                >
+                  {tRooms("book")}
+                </Button>
+              </Stack>
             </>
           ) : null}
 

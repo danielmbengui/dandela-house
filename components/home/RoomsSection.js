@@ -20,12 +20,15 @@ import WifiOutlinedIcon from "@mui/icons-material/WifiOutlined";
 import BalconyOutlinedIcon from "@mui/icons-material/BalconyOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
+import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { cardPadding, cardRadius } from "@/components/ui/GlassCard";
 import { EASE } from "@/components/ui/Reveal";
-import { homeRooms } from "@/lib/rooms";
+import { homeRooms, roomDetailHref } from "@/lib/rooms";
 import { formatKz } from "@/lib/format";
+import { airbnbListingHref } from "@/lib/airbnb";
 import { whatsappHref } from "@/lib/site";
 
 function isAbsoluteUrl(src) {
@@ -120,13 +123,13 @@ const ICONS = {
   wifi: WifiOutlinedIcon,
 };
 
-function RoomCard({ room, index, featured, compact }) {
+function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
   const t = useTranslations("home.rooms");
   const tBooking = useTranslations("home.booking");
   const reduce = useReducedMotion();
   const name = room.name ?? t("soonName");
 
-  const bookHref = whatsappHref(
+  const whatsappLink = whatsappHref(
     tBooking("message", {
       room: room.name ? tBooking("roomNamed", { name: room.name }) : tBooking("roomAny"),
       checkIn: tBooking("undated"),
@@ -134,6 +137,8 @@ function RoomCard({ room, index, featured, compact }) {
       guests: tBooking("guestsValue", { count: 2 }),
     }),
   );
+  const airbnbLink = airbnbListingHref(String(airbnbHref ?? "").trim());
+  const detailHref = roomDetailHref(room);
 
   return (
     <motion.article
@@ -157,7 +162,7 @@ function RoomCard({ room, index, featured, compact }) {
           border: "1px solid var(--border)",
           bgcolor: "var(--bg-elev)",
           boxShadow: "var(--shadow-soft)",
-          cursor: "pointer",
+          cursor: detailHref ? "pointer" : "default",
           "&:hover .room-cover": { transform: "scale(1.06)" },
           "&:hover .room-door": { opacity: 1, transform: "translateY(0)" },
           "&:hover .room-body": { transform: "translateY(-6px)" },
@@ -170,6 +175,7 @@ function RoomCard({ room, index, featured, compact }) {
           sx={{
             position: "absolute",
             inset: 0,
+            pointerEvents: "none",
             transition: "transform 1.2s cubic-bezier(.22,1,.36,1)",
             filter: room.comingSoon ? "grayscale(0.6) brightness(0.7)" : "none",
           }}
@@ -185,6 +191,7 @@ function RoomCard({ room, index, featured, compact }) {
           sx={{
             position: "absolute",
             inset: 0,
+            pointerEvents: "none",
             background:
               "linear-gradient(180deg, rgba(10,13,12,0.05) 0%, rgba(10,13,12,0.15) 40%, rgba(10,13,12,0.88) 100%)",
           }}
@@ -193,20 +200,45 @@ function RoomCard({ room, index, featured, compact }) {
         {/* En-tête : numéro + plaque */}
         <Stack
           direction="row"
-          sx={{ position: "absolute", top: 28, left: 28, right: 28, justifyContent: "space-between", alignItems: "flex-start" }}
+          sx={{
+            position: "absolute",
+            top: 28,
+            left: 28,
+            right: 28,
+            justifyContent: "space-between",
+            alignItems: "flex-start",
+            pointerEvents: "none",
+          }}
         >
-          <Chip
-            label={room.comingSoon ? t("soon") : `0${index + 1}`}
-            size="small"
-            sx={{
-              bgcolor: "rgba(10,13,12,0.55)",
-              color: "#f3ede2",
-              backdropFilter: "blur(8px)",
-              border: "1px solid rgba(243,237,226,0.2)",
-              fontSize: "1rem",
-              px: 0.5,
-            }}
-          />
+          <Stack direction="row" spacing={0.75} sx={{ flexWrap: "wrap", alignItems: "center", maxWidth: "70%" }}>
+            <Chip
+              label={room.comingSoon ? t("soon") : `0${index + 1}`}
+              size="small"
+              sx={{
+                bgcolor: "rgba(10,13,12,0.55)",
+                color: "#f3ede2",
+                backdropFilter: "blur(8px)",
+                border: "1px solid rgba(243,237,226,0.2)",
+                fontSize: "1rem",
+                px: 0.5,
+              }}
+            />
+            {room.hasBalcony ? (
+              <Chip
+                icon={<BalconyOutlinedIcon sx={{ fontSize: "18px !important", color: "inherit !important" }} />}
+                label={t("balconyBadge")}
+                size="small"
+                sx={{
+                  bgcolor: "color-mix(in srgb, var(--secondary) 88%, #1a1410)",
+                  color: "var(--secondary-contrast)",
+                  fontWeight: 700,
+                  border: "1px solid color-mix(in srgb, var(--secondary) 70%, #fff)",
+                  backdropFilter: "blur(8px)",
+                  boxShadow: "0 8px 24px -10px var(--secondary-glow)",
+                }}
+              />
+            ) : null}
+          </Stack>
           {room.door ? (
             <Box
               className="room-door"
@@ -221,6 +253,7 @@ function RoomCard({ room, index, featured, compact }) {
                 transform: { xs: "none", md: "translateY(-8px)" },
                 transition: "opacity 400ms ease, transform 500ms cubic-bezier(.22,1,.36,1)",
                 position: "relative",
+                pointerEvents: "none",
               }}
             >
               <RoomPhoto src={room.door} alt={t("doorAlt", { name })} fill sizes="72px" />
@@ -238,6 +271,8 @@ function RoomCard({ room, index, featured, compact }) {
             bottom: 0,
             p: cardPadding,
             color: "#f3ede2",
+            zIndex: 2,
+            pointerEvents: "none",
             transition: "transform 500ms cubic-bezier(.22,1,.36,1)",
           }}
         >
@@ -280,6 +315,7 @@ function RoomCard({ room, index, featured, compact }) {
           <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75, mb: 2 }}>
             {room.featureKeys.slice(0, compact ? 3 : 4).map((key) => {
               const Icon = ICONS[key] ?? BedOutlinedIcon;
+              const highlightBalcony = key === "balcony" && room.hasBalcony;
               return (
                 <Chip
                   key={key}
@@ -287,9 +323,14 @@ function RoomCard({ room, index, featured, compact }) {
                   label={t(`features.${key}`)}
                   size="small"
                   sx={{
-                    bgcolor: "rgba(243,237,226,0.1)",
-                    color: "#f3ede2",
-                    border: "1px solid rgba(243,237,226,0.16)",
+                    bgcolor: highlightBalcony
+                      ? "color-mix(in srgb, var(--secondary) 75%, rgba(10,13,12,0.4))"
+                      : "rgba(243,237,226,0.1)",
+                    color: highlightBalcony ? "var(--secondary-contrast)" : "#f3ede2",
+                    fontWeight: highlightBalcony ? 700 : 500,
+                    border: highlightBalcony
+                      ? "1px solid color-mix(in srgb, var(--secondary) 55%, #fff)"
+                      : "1px solid rgba(243,237,226,0.16)",
                     backdropFilter: "blur(6px)",
                   }}
                 />
@@ -298,30 +339,81 @@ function RoomCard({ room, index, featured, compact }) {
           </Stack>
 
           {!room.comingSoon ? (
-            <Button
-              component="a"
-              href={bookHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="contained"
-              color="primary"
-              size="small"
-              startIcon={<WhatsAppIcon />}
-              sx={{ px: 2.25 }}
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ flexWrap: "wrap", alignItems: "center", pointerEvents: "auto" }}
             >
-              {t("book")}
-            </Button>
+              {detailHref ? (
+                <Button
+                  component={Link}
+                  href={detailHref}
+                  variant="contained"
+                  color="primary"
+                  size="small"
+                  sx={{ px: 2.25, textTransform: "none", fontWeight: 600 }}
+                >
+                  {t("viewRoom")}
+                </Button>
+              ) : null}
+              {airbnbLink ? (
+                <Button
+                  component="a"
+                  href={airbnbLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant={detailHref ? "outlined" : "contained"}
+                  color="primary"
+                  size="small"
+                  className="arrow-link"
+                  endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
+                  sx={{ px: 2.25, textTransform: "none", fontWeight: 600 }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {tBooking("reserveAirbnb")}
+                </Button>
+              ) : null}
+              <Button
+                component="a"
+                href={whatsappLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outlined"
+                color="primary"
+                size="small"
+                startIcon={<WhatsAppIcon />}
+                sx={{ px: 2.25, textTransform: "none", fontWeight: 600 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                {tBooking("submit")}
+              </Button>
+            </Stack>
           ) : null}
         </Box>
+
+        {detailHref ? (
+          <Box
+            component={Link}
+            href={detailHref}
+            aria-label={`${t("viewRoom")} — ${name}`}
+            sx={{
+              position: "absolute",
+              inset: 0,
+              zIndex: 1,
+              borderRadius: "inherit",
+              "&:focus-visible": { outline: "2px solid var(--gold-soft)", outlineOffset: 2 },
+            }}
+          />
+        ) : null}
       </Box>
     </motion.article>
   );
 }
 
 /**
- * @param {{ rooms?: typeof homeRooms }} props
+ * @param {{ rooms?: typeof homeRooms, airbnbHref?: string|null }} props
  */
-export default function RoomsSection({ rooms: roomsProp }) {
+export default function RoomsSection({ rooms: roomsProp, airbnbHref = null }) {
   const t = useTranslations("home.rooms");
   const list = roomsProp?.length ? roomsProp : homeRooms;
   const [first, ...rest] = list;
@@ -339,20 +431,20 @@ export default function RoomsSection({ rooms: roomsProp }) {
 
         <Grid container spacing={{ xs: 2.5, md: 3 }}>
           <Grid size={{ xs: 12, md: 7 }}>
-            <RoomCard room={first} index={0} featured />
+            <RoomCard room={first} index={0} featured airbnbHref={airbnbHref} />
           </Grid>
           <Grid size={{ xs: 12, md: 5 }}>
             <Grid container spacing={{ xs: 2.5, md: 3 }} sx={{ height: "100%" }}>
               {rest.slice(0, 2).map((room, i) => (
                 <Grid key={room.id} size={{ xs: 12, sm: 6, md: 12 }}>
-                  <RoomCard room={room} index={i + 1} compact />
+                  <RoomCard room={room} index={i + 1} compact airbnbHref={airbnbHref} />
                 </Grid>
               ))}
             </Grid>
           </Grid>
           {rest.slice(2).map((room, i) => (
             <Grid key={room.id} size={{ xs: 12, sm: 6 }}>
-              <RoomCard room={room} index={i + 3} />
+              <RoomCard room={room} index={i + 3} airbnbHref={airbnbHref} />
             </Grid>
           ))}
         </Grid>

@@ -13,7 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { EASE } from "@/components/ui/Reveal";
 import { startingPrice } from "@/lib/rooms";
 import { formatKz } from "@/lib/format";
-import { whatsappHref } from "@/lib/site";
+import { HERO_COVER_IMAGE, whatsappHref } from "@/lib/site";
 import QuickBooking from "./QuickBooking";
 
 function HeroPromo({ label, unmuteLabel, muteLabel }) {
@@ -112,7 +112,12 @@ const item = {
 /**
  * @param {{ startingPriceKz?: number, receptionHours?: string|null }} props
  */
-export default function HeroSection({ startingPriceKz, receptionHours = null }) {
+export default function HeroSection({
+  startingPriceKz,
+  receptionHours = null,
+  bookingRooms = null,
+  airbnbHref = null,
+}) {
   const t = useTranslations("home.hero");
   const tVideo = useTranslations("home.video");
   const reduce = useReducedMotion();
@@ -147,7 +152,7 @@ export default function HeroSection({ startingPriceKz, receptionHours = null }) 
         style={{ position: "absolute", inset: 0, zIndex: -3 }}
       >
         <Image
-          src="https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/outside/outside-center.jpg"
+          src={HERO_COVER_IMAGE}
           alt=""
           fill
           priority
@@ -380,7 +385,7 @@ export default function HeroSection({ startingPriceKz, receptionHours = null }) 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 1 }}
         >
-          <QuickBooking />
+          <QuickBooking rooms={bookingRooms ?? undefined} airbnbHref={airbnbHref} />
         </motion.div>
       </Container>
     </>

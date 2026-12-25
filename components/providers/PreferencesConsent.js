@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { Box, Button, Stack, Typography } from "@mui/material";
 import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -18,6 +19,7 @@ export default function PreferencesConsent() {
   const t = useTranslations("consent");
   const router = useRouter();
   const pathname = usePathname();
+  const params = useParams();
   const locale = useLocale();
   const { setMode, setPreferencesPersistence } = useThemeMode();
   const [visible, setVisible] = useState(false);
@@ -34,7 +36,7 @@ export default function PreferencesConsent() {
       clearLocaleCookieClient();
       setMode("light");
       if (locale !== routing.defaultLocale) {
-        router.replace(pathname, { locale: routing.defaultLocale });
+        router.replace({ pathname, params }, { locale: routing.defaultLocale });
       }
       return;
     }
@@ -54,7 +56,7 @@ export default function PreferencesConsent() {
     clearLocaleCookieClient();
     setMode("light");
     setVisible(false);
-    router.replace(pathname, { locale: routing.defaultLocale });
+    router.replace({ pathname, params }, { locale: routing.defaultLocale });
   };
 
   if (!visible) return null;

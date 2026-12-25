@@ -5,7 +5,7 @@
   },
   "metaRooms": {
     "title": "Rooms & rates — DANDELA House",
-    "description": "All 5 rooms at DANDELA House: kitchenette, fridge, bathroom, double bed, TV, air conditioning, balcony and housekeeping three times a week."
+    "description": "All 5 rooms at DANDELA House: kitchenette, fridge, bathroom, double bed, TV, air conditioning, balcony and daily housekeeping."
   },
   "nav": {
     "home": "Home",
@@ -28,7 +28,7 @@
       "kicker": "Guest house · Sapù, Luanda · Angola",
       "titleA": "Sleep well.",
       "titleB": "Live Luanda.",
-      "subtitle": "Five quiet, air-conditioned private rooms in a guarded house in Sapù, near Calemba 2. Kitchenette, closed garage and on-site reception: arrive, drop your bags, breathe.",
+      "subtitle": "Five quiet, air-conditioned private rooms in a secure house in Sapù, near Calemba 2 — armed guards 24/7, daily housekeeping, closed garage and on-site reception.",
       "ctaBook": "Book on WhatsApp",
       "ctaRooms": "Explore the rooms",
       "from": "From",
@@ -39,7 +39,7 @@
       "stat2Value": "8am–5pm",
       "stat2Label": "on-site reception",
       "stat3Value": "24/7",
-      "stat3Label": "guards & cameras",
+      "stat3Label": "armed security 24/7",
       "stat4Value": "2",
       "stat4Label": "garage spaces",
       "sceneLabel": "DANDELA House room key, in 3D",
@@ -52,9 +52,20 @@
       "checkOut": "Check-out",
       "guests": "Guests",
       "guestsValue": "{count, plural, one {# guest} other {# guests}}",
+      "adults": "Adults",
+      "adultsValue": "{count, plural, one {# adult} other {# adults}}",
+      "children": "Children",
+      "childrenInfoAria": "Learn more about the children age range",
+      "childrenInfoTitle": "From 2 years old",
+      "childrenInfoBody": "Count children aged 2 and over here. Guests under 2 should be entered under “Babies”.",
+      "childrenValue": "{count, plural, one {# child} other {# children}}",
+      "babies": "Infants",
+      "babiesValue": "{count, plural, one {# infant} other {# infants}}",
       "room": "Room",
       "anyRoom": "Any room",
+      "reserveAirbnb": "Book",
       "submit": "Check availability",
+      "completeDatesHint": "Enter check-in and check-out dates to enable booking.",
       "message": "Hello DANDELA House, I would like to book {room} from {checkIn} to {checkOut} for {guests}. Is it available?",
       "roomAny": "a room",
       "roomNamed": "the {name} room",
@@ -149,8 +160,9 @@
         "Equipped kitchenette",
         "Air conditioning",
         "Secure garage",
-        "24/7 guards",
-        "Housekeeping 3× a week",
+        "Armed guards 24/7",
+        "Daily housekeeping",
+        "Driver on request (1h, half-day or 8h)",
         "Reception 8am–5pm",
         "Terrace & treadmill",
         "Upstairs lounge"
@@ -164,9 +176,11 @@
       "soon": "Coming soon",
       "soonName": "Room coming soon",
       "book": "Book",
+      "viewRoom": "View room",
       "details": "All rooms",
       "doorAlt": "{name} room door sign",
       "logoAlt": "{name} room logo",
+      "balconyBadge": "With balcony",
       "features": {
         "bed": "Double bed",
         "kitchenette": "Kitchenette",
@@ -175,7 +189,10 @@
         "tv": "Television",
         "fridge": "Fridge",
         "balcony": "Balcony",
-        "wifi": "Wi‑Fi"
+        "wifi": "Wi‑Fi",
+        "microwave": "Microwave",
+        "oven": "Oven",
+        "window": "Window"
       }
     },
     "video": {
@@ -184,7 +201,7 @@
       "subtitle": "A visual tour: outside, corridors and all five rooms — afrobeat soundtrack, on-screen text in English.",
       "point1": "Upstairs rooms, lounge with drinks",
       "point2": "Ground-floor reception, open 8am–5pm",
-      "point3": "Terrace, closed garage and guards at the gate",
+      "point3": "Terrace, closed garage and armed guards at the gate 24/7",
       "unmute": "Unmute",
       "mute": "Mute",
       "play": "Play video",
@@ -200,9 +217,13 @@
           "title": "Closed garage",
           "desc": "Two spaces inside the property, guarded gate."
         },
+        "driver": {
+          "title": "Driver on request",
+          "desc": "Hire a driver by the hour, for several hours or for a full day (8h). Book via reception or WhatsApp."
+        },
         "security": {
-          "title": "24/7 security",
-          "desc": "Guards at the entrance and CCTV cameras."
+          "title": "Armed security 24/7",
+          "desc": "Armed guards on site around the clock, seven days a week, plus CCTV."
         },
         "reception": {
           "title": "On-site reception",
@@ -218,7 +239,7 @@
         },
         "housekeeping": {
           "title": "Housekeeping included",
-          "desc": "Rooms cleaned three times a week."
+          "desc": "Rooms cleaned every day of the week."
         }
       }
     },
@@ -281,9 +302,23 @@
         {
           "name": "Sofia R.",
           "origin": "Lisbon · extended stay",
-          "text": "Three weeks on site. Regular housekeeping, reassuring security and a terrace that's perfect for morning coffee."
+          "text": "Three weeks on site. Daily housekeeping, reassuring armed security and a terrace that's perfect for morning coffee."
         }
       ]
+    },
+    "openingHours": {
+      "everyDay": "Reception open every day, {hours}",
+      "varied": "Reception: {schedule}",
+      "faq": "Reception is open {schedule}. Later arrivals are possible on request.",
+      "weekdays": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
     },
     "cta": {
       "kicker": "Ready to come?",
@@ -292,7 +327,11 @@
       "whatsapp": "Message on WhatsApp",
       "call": "Call",
       "email": "Send an email",
-      "hours": "Reception open every day, 8am–5pm"
+      "hours": "Reception open every day, 8am–5pm",
+      "airbnbKicker": "Also on Airbnb",
+      "airbnbTitle": "Book on Airbnb",
+      "airbnbSubtitle": "Check the listing, availability and reviews on Airbnb — alongside WhatsApp and reception.",
+      "airbnbLink": "Open Airbnb listing"
     },
     "faq": {
       "kicker": "Before you arrive",
@@ -311,8 +350,12 @@
           "a": "Yes. The house has a closed two-space garage inside the property, with a guarded gate."
         },
         {
+          "q": "Can I hire a driver?",
+          "a": "Yes. We can arrange a driver for one hour, several hours or a full day (8h). Contact reception or WhatsApp for availability and rates."
+        },
+        {
           "q": "What does the room include?",
-          "a": "Every room includes a kitchenette, fridge, bathroom with WC, double bed, television, air conditioning and a balcony. Housekeeping comes three times a week."
+          "a": "Every room includes a kitchenette, fridge, bathroom with WC, double bed, television, air conditioning and a balcony. Housekeeping is provided every day of the week."
         },
         {
           "q": "Are the rates shown final?",
@@ -330,6 +373,12 @@
     "socialTitle": "Follow us",
     "exploreTitle": "Explore",
     "contactTitle": "Contact",
+    "whatsappLabel": "WhatsApp",
+    "whatsappDialogKicker": "DANDELA House",
+    "whatsappDialogTitle": "Message us on WhatsApp",
+    "whatsappDialogSubtitle": "Pick the line that suits you — we usually reply within a few minutes.",
+    "whatsappDialogAction": "Open WhatsApp",
+    "whatsappDialogClose": "Close",
     "statement": "The stay starts here",
     "backToTop": "Back to top"
   },
@@ -357,13 +406,13 @@
       "tv": "Television",
       "ac": "Air conditioning",
       "balcony": "Balcony",
-      "housekeeping": "Housekeeping 3× a week"
+      "housekeeping": "Daily housekeeping"
     },
     "buildingTitle": "Building layout",
     "building": {
       "upstairs": "Upstairs: 5 rooms + lounge (drinks available).",
       "downstairs": "Ground floor: reception (8am–5pm).",
-      "outside": "Outside: terrace with treadmill, garage (2 spaces), guarded entrance."
+      "outside": "Outside: terrace with treadmill, garage (2 spaces), armed guards at the entrance 24/7."
     }
   },
   "languages": {
@@ -375,6 +424,74 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "roomDetail": {
+    "metaTitle": "{name} — DANDELA House",
+    "back": "Back to rooms",
+    "kicker": "Room {number}",
+    "bookingTitle": "Book this room",
+    "bookingSubtitle": "Dates and guests are carried into your WhatsApp message and on Airbnb.",
+    "equipmentTitle": "Amenities",
+    "photosTitle": "Photos",
+    "photosMore": "More",
+    "photosMoreAria": "Show all photos",
+    "photosLess": "Less",
+    "photosLessAria": "Collapse photo gallery",
+    "mediaCaption": "{name} — {type}",
+    "videosTitle": "Videos",
+    "galleryTypes": {
+      "door": "Door",
+      "room": "Room",
+      "bathroom": "Bathroom",
+      "kitchen": "Kitchen",
+      "balcony": "Balcony",
+      "bed": "Bed",
+      "dining": "Dining area",
+      "tv": "TV",
+      "climatisation": "Air conditioning",
+      "break-room": "Break room",
+      "wardrobe": "Wardrobe",
+      "fridge": "Fridge",
+      "couch": "Sofa",
+      "wc": "Toilet",
+      "waiting-room": "Waiting room",
+      "sit": "Seating area",
+      "stairs": "Stairs",
+      "other": "Other view",
+      "video": "Video"
+    },
+    "lightboxClose": "Close",
+    "lightboxPrev": "Previous",
+    "lightboxNext": "Next",
+    "stayInfoTitle": "Rate & capacity",
+    "priceLabel": "Price",
+    "capacityLabel": "Capacity",
+    "capacityAdults": "{count, plural, one {# adult} other {# adults}}",
+    "capacityChildren": "{count, plural, one {# child} other {# children}}",
+    "capacityBabies": "{count, plural, one {# infant} other {# infants}}",
+    "capacityPeople": "{count, plural, one {# guest max. (infants excluded)} other {# guests max. (infants excluded)}}",
+    "capacityUnknown": "Please confirm capacity with reception.",
+    "calendar": {
+      "kicker": "Schedule",
+      "title": "Availability & bookings",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "legendFree": "Available",
+      "legendBooked": "Unavailable",
+      "legendPast": "Past"
+    },
+    "floorPlan": {
+      "kicker": "House map",
+      "title": "Where this room is",
+      "subtitle": "{name} is highlighted on the 3D plan — only this floor is shown.",
+      "hint": "You can rotate the view; other spaces are not clickable.",
+      "legendHighlighted": "Your room — {name}"
+    }
+  },
+  "airbnbBadge": {
+    "menuPartner": "Airbnb.com partner since {year}",
+    "ariaLabel": "Airbnb.com partner since {year}",
+    "verifiedPartner": "Verified partner"
   },
   "touristPage": {
     "title": "Tourist Friendly on tourist.com",

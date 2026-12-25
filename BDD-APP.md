@@ -246,7 +246,7 @@ x-api-key: <API_KEY_APP>
 | Liste maisons | `GET /api/houses` |
 | Détail + chambres | `GET /api/houses/:uid` |
 | Chambre | `GET /api/rooms/:uid` (`price` depuis `entities_pricings` si présent, sinon `rooms`) |
-| Offres réservables | `GET /api/rooms?bookable=1&available=1&adults=&children=` (+ `occupancy=1` pour les bornes) |
+| Offres réservables | `GET /api/rooms?bookable=1&available=1&adults=&children=&babies=` (+ `occupancy=1` pour les bornes) |
 | Grille tarifs | `GET /api/entities/:uid/pricings`, catalogue `GET /api/entities-pricings` (`?uid_house=&min_room_price=1`) |
 | Horaires réception | `GET /api/entities-opening-hours?uid_entity=&role=reception&lang=` (`primary.text`) |
 | Devises catalogue | `GET /api/currencies` |
@@ -266,7 +266,7 @@ Liens entité-adresse / entité-contact : chaque élément inclut **`link_uid`**
 
 ### Distinction settings / equipments
 
-- **`GET /api/rooms/:uid/settings`** — `entities_settings` : booléens **`has_*`** (+ four, plaques, micro-ondes) et capacité `count_adults` / `count_childrens`.
+- **`GET /api/rooms/:uid/settings`** — `entities_settings` : booléens **`has_*`** (+ four, plaques, micro-ondes) et capacité `count_adults` / `count_childrens` / `count_babies` / `count_people`.
 - **`GET /api/entities/:uid/equipments`** — `entities_equipments` : quantités **`count_*`** (ex. `count_tv`, `count_fridge`), pas des booléens.
 
 ### Contenus JSON utiles

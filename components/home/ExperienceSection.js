@@ -8,6 +8,7 @@ import RoomServiceOutlinedIcon from "@mui/icons-material/RoomServiceOutlined";
 import DeckOutlinedIcon from "@mui/icons-material/DeckOutlined";
 import WeekendOutlinedIcon from "@mui/icons-material/WeekendOutlined";
 import CleaningServicesOutlinedIcon from "@mui/icons-material/CleaningServicesOutlined";
+import DirectionsCarOutlinedIcon from "@mui/icons-material/DirectionsCarOutlined";
 import { useTranslations } from "next-intl";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";

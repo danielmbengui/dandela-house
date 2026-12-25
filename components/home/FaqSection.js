@@ -70,9 +70,16 @@ function Item({ index, question, answer, open, onToggle }) {
   );
 }
 
-export default function FaqSection() {
+/** @param {{ receptionHoursAnswer?: string|null }} props */
+export default function FaqSection({ receptionHoursAnswer = null }) {
   const t = useTranslations("home.faq");
-  const items = t.raw("items");
+  const rawItems = t.raw("items");
+  const items = rawItems.map((item, index) => {
+    if (index === 1 && receptionHoursAnswer) {
+      return { ...item, a: receptionHoursAnswer };
+    }
+    return item;
+  });
   const [open, setOpen] = useState(0);
 
   return (
