@@ -29,7 +29,13 @@ export default function TouristBadge({
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Tourist Friendly — tourist.com"
-      sx={{ display: "inline-flex", lineHeight: 0, flexShrink: 0, maxWidth: "100%" }}
+      sx={{
+        display: "inline-flex",
+        lineHeight: 0,
+        flexShrink: 0,
+        maxWidth: "100%",
+        bgcolor: "transparent",
+      }}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img

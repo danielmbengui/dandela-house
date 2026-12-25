@@ -174,7 +174,7 @@ export default function SiteFooter({ location = null }) {
             >
               {t("footer.tagline")}
             </Typography>
-            <Box sx={{ mt: 3 }}>
+            <Box sx={{ mt: 3, bgcolor: "transparent" }}>
               <PartnerBadges
                 badges={location?.partnerBadges ?? []}
                 badgeVariant="award"

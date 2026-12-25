@@ -29,48 +29,11 @@ import { EASE } from "@/components/ui/Reveal";
 import { homeRooms, roomDetailHref } from "@/lib/rooms";
 import { formatKz } from "@/lib/format";
 import { airbnbListingHref } from "@/lib/airbnb";
+import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import { whatsappHref } from "@/lib/site";
 
 function isAbsoluteUrl(src) {
   return /^https?:\/\//i.test(String(src ?? ""));
-}
-
-function RoomEntityLogo({ src, alt, backColor, size = 76 }) {
-  if (!src) return null;
-
-  return (
-    <Box
-      className="room-entity-logo"
-      sx={{
-        width: size,
-        height: size,
-        borderRadius: 2.5,
-        overflow: "hidden",
-        flexShrink: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        p: 1,
-        bgcolor: backColor || "rgba(243,237,226,0.14)",
-        border: "1px solid rgba(243,237,226,0.32)",
-        boxShadow: "0 10px 30px -14px rgba(0,0,0,0.65)",
-        backdropFilter: "blur(6px)",
-      }}
-    >
-      {isAbsoluteUrl(src) ? (
-        <Box
-          component="img"
-          src={src}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          sx={{ display: "block", width: "100%", height: "100%", objectFit: "contain" }}
-        />
-      ) : (
-        <Image src={src} alt={alt} width={size - 16} height={size - 16} style={{ objectFit: "contain", width: "100%", height: "auto" }} />
-      )}
-    </Box>
-  );
 }
 
 function RoomPhoto({ src, alt, fill, sizes, style, className }) {
@@ -282,8 +245,11 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
                 <RoomEntityLogo
                   src={room.logo}
                   alt={t("logoAlt", { name })}
-                  backColor={room.logoBackColor}
                   size={featured ? 64 : compact ? 48 : 56}
+                  sx={{
+                    border: "1px solid rgba(243,237,226,0.32)",
+                    boxShadow: "0 10px 30px -14px rgba(0,0,0,0.65)",
+                  }}
                 />
               ) : null}
               <Typography

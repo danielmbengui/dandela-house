@@ -374,6 +374,7 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
             mt: { xs: -1, md: 0 },
             borderTop: "1px solid var(--border)",
             pt: 2,
+            bgcolor: "transparent",
           }}
         >
           <PartnerBadges badges={partnerBadges} badgeVariant="verified" height={36} />

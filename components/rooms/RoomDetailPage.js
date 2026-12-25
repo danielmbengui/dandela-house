@@ -29,6 +29,7 @@ import StayBookingForm from "@/components/booking/StayBookingForm";
 import FloorPlanSection from "@/components/home/FloorPlanSection";
 import RoomMediaGallery from "@/components/rooms/RoomMediaGallery";
 import RoomStayCalendar from "@/components/rooms/RoomStayCalendar";
+import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
 import { formatKz } from "@/lib/format";
 
@@ -84,33 +85,6 @@ function RoomPhoto({ src, alt, fill, sizes, style }) {
       sizes={sizes}
       style={fill ? { objectFit: "cover", ...style } : style}
     />
-  );
-}
-
-function RoomEntityLogo({ src, alt, backColor }) {
-  if (!src) return null;
-  return (
-    <Box
-      sx={{
-        width: 72,
-        height: 72,
-        borderRadius: 2.5,
-        overflow: "hidden",
-        flexShrink: 0,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        p: 1,
-        bgcolor: backColor || "color-mix(in srgb, var(--font-color) 6%, var(--card-color))",
-        border: "1px solid var(--border)",
-      }}
-    >
-      {isAbsoluteUrl(src) ? (
-        <Box component="img" src={src} alt={alt} sx={{ width: "100%", height: "100%", objectFit: "contain" }} />
-      ) : (
-        <Image src={src} alt={alt} width={56} height={56} style={{ objectFit: "contain" }} />
-      )}
-    </Box>
   );
 }
 
@@ -204,7 +178,12 @@ export default function RoomDetailPage({
           >
             <Stack direction="row" spacing={2} sx={{ alignItems: "center", minWidth: 0 }}>
               {room.logo ? (
-                <RoomEntityLogo src={room.logo} alt={tRooms("logoAlt", { name: room.name })} backColor={room.logoBackColor} />
+                <RoomEntityLogo
+                  src={room.logo}
+                  alt={tRooms("logoAlt", { name: room.name })}
+                  size={72}
+                  sx={{ border: "1px solid rgba(243,237,226,0.35)" }}
+                />
               ) : null}
               <Box sx={{ minWidth: 0 }}>
                 <Typography variant="overline" sx={{ color: "rgba(243,237,226,0.75)" }}>

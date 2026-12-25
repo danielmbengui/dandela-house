@@ -9,14 +9,14 @@ const FONT_STACK = "-apple-system,Helvetica,Arial,sans-serif";
 
 const PALETTE = {
   light: {
-    surface: "#ffffff",
-    stroke: "#e5e7eb",
+    surface: "transparent",
+    stroke: "var(--border)",
     text: "#0f172a",
     muted: "#64748b",
   },
   dark: {
-    surface: "#0f172a",
-    stroke: "#1e293b",
+    surface: "transparent",
+    stroke: "var(--border)",
     text: "#ffffff",
     muted: "#94a3b8",
   },
@@ -41,7 +41,8 @@ function VerifiedChip({ href, label, height, colors }) {
         pr: `${16 * scale}px`,
         borderRadius: 999,
         bgcolor: colors.surface,
-        border: `1px solid ${colors.stroke}`,
+        border: "1px solid",
+        borderColor: colors.stroke,
         textDecoration: "none",
         whiteSpace: "nowrap",
         flexShrink: 0,
