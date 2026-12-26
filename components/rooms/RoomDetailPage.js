@@ -132,7 +132,7 @@ export default function RoomDetailPage({
   const photoItems =
     room.photoItems?.length > 0
       ? room.photoItems
-      : (room.photos?.length ? room.photos : [room.cover].filter(Boolean)).map((url) => ({
+      : (room.photos?.length ? room.photos : room.gallery ?? []).map((url) => ({
           url,
           type: "other",
         }));
