@@ -11,7 +11,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { EASE } from "@/components/ui/Reveal";
 import { startingPrice } from "@/lib/rooms";
-import { formatKz } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { HERO_COVER_IMAGE } from "@/lib/site";
 import QuickBooking from "./QuickBooking";
 
@@ -109,10 +109,15 @@ const item = {
 };
 
 /**
- * @param {{ startingPriceKz?: number, receptionHours?: string|null }} props
+ * @param {{
+ *   startingPriceKz?: number,
+ *   startingPriceCurrency?: { symbol?: string|null, code?: string|null }|null,
+ *   receptionHours?: string|null,
+ * }} props
  */
 export default function HeroSection({
   startingPriceKz,
+  startingPriceCurrency = null,
   receptionHours = null,
   bookingRooms = null,
   airbnbHref = null,
@@ -287,7 +292,7 @@ export default function HeroSection({
                     className="font-serif"
                     sx={{ fontSize: { xs: "1.8rem", md: "2.2rem" }, lineHeight: 1, color: CREAM }}
                   >
-                    {formatKz(priceKz)}
+                    {formatMoney(priceKz, startingPriceCurrency ?? undefined)}
                   </Typography>
                   <Typography variant="body2" sx={{ color: CREAM_MUTED }}>
                     {t("perNight")}

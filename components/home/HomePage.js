@@ -73,6 +73,11 @@ export default async function HomePage() {
     <div className="home-page-sans">
       <HeroSection
         startingPriceKz={heroStartingPrice}
+        startingPriceCurrency={
+          priceSummary
+            ? { symbol: priceSummary.symbol, code: priceSummary.currency_code }
+            : null
+        }
         receptionHours={heroReceptionHours}
         bookingRooms={roomsForHome}
         airbnbHref={entityLocation?.airbnbHref ?? null}

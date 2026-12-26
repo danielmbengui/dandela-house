@@ -27,7 +27,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { cardPadding, cardRadius } from "@/components/ui/GlassCard";
 import { EASE } from "@/components/ui/Reveal";
 import { homeRooms, roomDetailHref } from "@/lib/rooms";
-import { formatKz } from "@/lib/format";
+import { formatRoomPrice } from "@/lib/format";
 import { airbnbListingHref } from "@/lib/airbnb";
 import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import { whatsappHref } from "@/lib/site";
@@ -269,7 +269,7 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
             {!room.comingSoon ? (
               <Box sx={{ textAlign: "right" }}>
                 <Typography className="font-serif" sx={{ fontSize: { xs: "1.5rem", md: "1.7rem" }, lineHeight: 1, color: "var(--gold-soft)" }}>
-                  {formatKz(room.price)}
+                  {formatRoomPrice(room)}
                 </Typography>
                 <Typography variant="caption" sx={{ opacity: 0.75 }}>
                   {t("perNight")}

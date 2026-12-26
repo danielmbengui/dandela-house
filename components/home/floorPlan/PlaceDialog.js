@@ -6,7 +6,7 @@ import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { formatKz } from "@/lib/format";
+import { formatRoomPrice } from "@/lib/format";
 import { roomDetailHref } from "@/lib/rooms";
 import { whatsappHref } from "@/lib/site";
 
@@ -124,7 +124,7 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
           {bookable ? (
             <>
               <Typography sx={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--text)" }}>
-                {formatKz(data.price)}
+                {formatRoomPrice(data)}
                 <Typography component="span" variant="caption" sx={{ ml: 1, color: "var(--text-muted)" }}>
                   {tRooms("perNight")}
                 </Typography>

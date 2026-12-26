@@ -31,7 +31,7 @@ import RoomMediaGallery from "@/components/rooms/RoomMediaGallery";
 import RoomStayCalendar from "@/components/rooms/RoomStayCalendar";
 import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
-import { formatKz } from "@/lib/format";
+import { formatRoomPrice } from "@/lib/format";
 
 const ICONS = {
   bed: BedOutlinedIcon,
@@ -218,7 +218,7 @@ export default function RoomDetailPage({
             {!room.comingSoon ? (
               <Box sx={{ textAlign: { xs: "left", sm: "right" }, color: "#f3ede2" }}>
                 <Typography className="font-serif" sx={{ fontSize: { xs: "2rem", md: "2.4rem" }, lineHeight: 1, color: "var(--gold-soft)" }}>
-                  {formatKz(room.price)}
+                  {formatRoomPrice(room)}
                 </Typography>
                 <Typography variant="body2" sx={{ opacity: 0.8 }}>
                   {tRooms("perNight")}
@@ -251,7 +251,7 @@ export default function RoomDetailPage({
                         {t("priceLabel")}
                       </Typography>
                       <Typography className="font-serif" sx={{ fontSize: "1.75rem", lineHeight: 1.1, color: "var(--primary)" }}>
-                        {formatKz(room.price)}
+                        {formatRoomPrice(room)}
                         <Box component="span" sx={{ fontSize: "0.95rem", color: "var(--text-muted)", ml: 0.75, fontFamily: "inherit" }}>
                           {tRooms("perNight")}
                         </Box>

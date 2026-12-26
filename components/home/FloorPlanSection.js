@@ -12,7 +12,7 @@ import PlaceDialog from "@/components/home/floorPlan/PlaceDialog";
 import { FLOOR_PALETTES, LEGEND_TONES } from "@/components/home/floorPlan/palette";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
 import { buildHomeFloors, dbZoneI18nKey, findRoomOnFloorPlan, normalizeFloorZoneType } from "@/lib/floorPlan";
-import { formatKz } from "@/lib/format";
+import { formatRoomPrice } from "@/lib/format";
 import { homeRooms } from "@/lib/rooms";
 
 const FloorPlanCanvas = dynamic(() => import("@/components/home/floorPlan/FloorPlanCanvas"), {
@@ -463,7 +463,7 @@ export default function FloorPlanSection({
                   isRoom
                     ? place.source.comingSoon
                       ? tRooms("soon")
-                      : `${formatKz(place.source.price)} ${tRooms("perNight")}`
+                      : `${formatRoomPrice(place.source)} ${tRooms("perNight")}`
                     : null,
                 ]
                   .filter(Boolean)
