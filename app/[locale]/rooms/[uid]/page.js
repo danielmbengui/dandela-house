@@ -47,11 +47,10 @@ export default async function Page({ params }) {
   }
 
   const year = new Date().getFullYear();
+  const stayRange = { from: `${year}-01-01`, to: `${year + 2}-12-31` };
+
   const [stayBlocks, entityLocation, homeRooms, floorPlanCommons, floorPlan] = await Promise.all([
-    fetchRoomStayBlocks(uid, {
-      from: `${year}-01-01`,
-      to: `${year + 2}-12-31`,
-    }),
+    fetchRoomStayBlocks(uid, stayRange).catch(() => []),
     fetchEntityLocation(locale),
     fetchHomeRooms(),
     fetchHouseCommonPlaces(),
