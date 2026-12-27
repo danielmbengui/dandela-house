@@ -183,7 +183,9 @@ En **tests sandbox**, utiliser `900000000` (succès), `900000001` (solde insuffi
 
 | Colonne | Valeur |
 |---------|--------|
-| `merchant_transaction_id` | Transaction ID AppyPay = `charge.id` (UUID) |
+| `uid_currency` | FK `currencies` (NOT NULL) |
+| `amount` / `amount_discount` / `fee_provider` | Brut, remise, frais passerelle ; net séjour = `amount - amount_discount` (`amount_net` en JSON) |
+| `merchant_transaction_id` | Transaction ID AppyPay = `charge.id` (UUID), nullable hors AppyPay |
 | `reference_number` | Provider Transaction ID (ex. GPO Multicaixa) |
 | `merchant_reference` | ID marchand 15 car. (`appypay_merchant_reference` dans la réponse charge) |
 
