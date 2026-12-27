@@ -20,24 +20,21 @@ function LegalDocNav({ kind, content, sx }) {
       {LEGAL_NAV.map((item) => {
         const active = kind === item.kind;
         return (
-          <Box
+          <Link
             key={item.kind}
-            component={Link}
             href={item.href}
             aria-current={active ? "page" : undefined}
-            sx={{
+            style={{
               color: active ? "var(--primary)" : "var(--text-muted)",
               fontWeight: active ? 700 : 500,
               fontSize: 15,
               textDecoration: "none",
               borderBottom: active ? "2px solid var(--primary)" : "2px solid transparent",
-              pb: 0.35,
-              transition: "color 180ms ease, border-color 180ms ease",
-              "&:hover": { color: "var(--primary)" },
+              paddingBottom: 3,
             }}
           >
             {content[item.labelKey]}
-          </Box>
+          </Link>
         );
       })}
     </Stack>
