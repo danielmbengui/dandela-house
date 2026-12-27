@@ -21,7 +21,9 @@
     "appearance": "Appearance",
     "around": "Around the house",
     "faq": "FAQ",
-    "touristCom": "Tourist.com"
+    "touristCom": "Tourist.com",
+    "legalTerms": "Terms of use",
+    "legalPrivacy": "Privacy policy"
   },
   "home": {
     "hero": {

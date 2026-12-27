@@ -107,6 +107,12 @@ function navItemHref(item) {
 }
 
 const ROOM_DETAIL_PATH = /^\/rooms\/[^/]+$/;
+const LEGAL_PATH = /^\/legal\/(terms|privacy)$/;
+
+const legalNavItems = [
+  { key: "legalTerms", pathname: "/legal/terms" },
+  { key: "legalPrivacy", pathname: "/legal/privacy" },
+];
 
 /** @param {{ partnerBadges?: { kind: "tourist" | "airbnb", href: string }[], airbnbHref?: string|null }} props */
 export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
@@ -130,7 +136,12 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
 
   const isHome = pathname === "/";
   const isRoomDetail = ROOM_DETAIL_PATH.test(pathname);
-  const toolbarNavItems = isRoomDetail ? [{ key: "home", pathname: "/" }] : navItems;
+  const isLegalPage = LEGAL_PATH.test(pathname);
+  const toolbarNavItems = isLegalPage
+    ? legalNavItems
+    : isRoomDetail
+      ? [{ key: "home", pathname: "/" }]
+      : navItems;
   const activeHash = useActiveNavSection(pathname);
   const onDark = isHome && !scrolled && !menuOpen;
 
@@ -675,19 +686,21 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
 
           <Box sx={{ flexGrow: { xs: 1, lg: 0 } }} />
 
-          <Button
-            component="a"
-            href={String(airbnbHref ?? "").trim() || whatsappHref()}
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="contained"
-            color="primary"
-            className="arrow-link"
-            endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
-            sx={{ display: { xs: "none", sm: "inline-flex" }, py: 0.9, px: 2 }}
-          >
-            {t("nav.contactCta")}
-          </Button>
+          {!isLegalPage ? (
+            <Button
+              component="a"
+              href={String(airbnbHref ?? "").trim() || whatsappHref()}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="contained"
+              color="primary"
+              className="arrow-link"
+              endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
+              sx={{ display: { xs: "none", sm: "inline-flex" }, py: 0.9, px: 2 }}
+            >
+              {t("nav.contactCta")}
+            </Button>
+          ) : null}
 
           <Button
             aria-expanded={menuOpen}
