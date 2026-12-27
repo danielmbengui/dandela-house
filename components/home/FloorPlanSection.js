@@ -11,7 +11,14 @@ import { cardRadius } from "@/components/ui/GlassCard";
 import PlaceDialog from "@/components/home/floorPlan/PlaceDialog";
 import { FLOOR_PALETTES, LEGEND_TONES } from "@/components/home/floorPlan/palette";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
-import { buildHomeFloors, dbZoneI18nKey, findRoomOnFloorPlan, normalizeFloorZoneType } from "@/lib/floorPlan";
+import {
+  buildHomeFloors,
+  dbZoneI18nKey,
+  findRoomOnFloorPlan,
+  normalizeFloorZoneType,
+  placeSubtitleOnFloorPlan,
+  placeTitleOnFloorPlan,
+} from "@/lib/floorPlan";
 import { formatRoomPrice } from "@/lib/format";
 import { homeRooms } from "@/lib/rooms";
 
@@ -151,15 +158,23 @@ export default function FloorPlanSection({
         if (area.kind === "place") {
           const place = floor.places.find((p) => p.id === area.placeId);
           if (place) {
+            const zoneType = areaZoneType(area);
             texts[area.key] = {
-              title: place.shortName || place.name,
-              subtitle: zoneTypeLabel(areaZoneType(area)),
+              title: placeTitleOnFloorPlan(place),
+              subtitle: placeSubtitleOnFloorPlan(place, zoneTypeLabel(zoneType)),
             };
           }
         } else if (area.kind === "zone") {
+          const dbZoneUid = area.key?.startsWith("zone:") ? area.key.slice(5) : "";
+          const dbZone = dbZoneUid
+            ? floor.db?.zones?.find((z) => String(z.uid) === dbZoneUid)
+            : null;
+          const entityName = String(dbZone?.entity?.name ?? "").trim();
+          const zoneLabel = String(dbZone?.label ?? "").trim();
+          const zoneType = areaZoneType(area);
           texts[area.key] = {
-            title: zoneAreaTitle(area),
-            subtitle: "",
+            title: entityName || zoneLabel || zoneAreaTitle(area),
+            subtitle: entityName ? zoneTypeLabel(zoneType) : "",
           };
         } else if (area.kind === "stairs") {
           texts[area.key] = {
