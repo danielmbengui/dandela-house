@@ -7,6 +7,7 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatRoomPrice } from "@/lib/format";
+import { dbZoneI18nKey } from "@/lib/floorPlan";
 import { roomDetailHref } from "@/lib/rooms";
 import { whatsappHref } from "@/lib/site";
 
@@ -29,10 +30,13 @@ function CoverPhoto({ src, alt }) {
   return <Image src={src} alt={alt} fill sizes="(max-width: 900px) 100vw, 560px" style={{ objectFit: "cover" }} />;
 }
 
+function placeCoverSrc(source) {
+  if (!source || typeof source !== "object") return "";
+  return String(source.cover ?? source.card_image ?? "").trim();
+}
+
 /**
- * Fiche d'un lieu du plan : chambre (prix, équipements, réservation) ou espace commun.
- * Le texte est la `description` en base ; sans description, une chambre reprend le texte
- * commun à toutes les chambres et un espace commun n'affiche que son nom et sa photo.
+ * Fiche d'un lieu du plan : chambre (prix, équipements, réservation) ou espace commun / service.
  *
  * @param {{ open: boolean, onClose: () => void, place: object | null, kicker?: string }} props
  */
@@ -43,10 +47,27 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
 
   const data = place?.source ?? null;
   const isRoom = place?.type === "room";
+  const catalogType = String(data?.catalogType ?? "").trim();
+  const showTypeChip = !isRoom && (catalogType === "common" || catalogType === "service");
+  const kindKey = String(place?.kind ?? data?.kind ?? "").trim();
+
+  const kindLabel = (() => {
+    if (!kindKey) return "";
+    const kindsKey = `kinds.${kindKey}`;
+    if (t.has(kindsKey)) return t(kindsKey);
+    const zoneKey = dbZoneI18nKey(kindKey);
+    if (zoneKey) {
+      const zKey = `zoneTypes.${zoneKey}`;
+      if (t.has(zKey)) return t(zKey);
+    }
+    return kindKey;
+  })();
+
   const bookable = isRoom && data && !data.comingSoon;
   const body = data?.description?.trim() || (isRoom ? tRooms("subtitle") : "");
 
   const detailHref = isRoom ? roomDetailHref(data) : null;
+  const coverSrc = placeCoverSrc(data);
 
   const bookHref = bookable
     ? whatsappHref(
@@ -67,7 +88,6 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
       fullWidth
       slotProps={{
         paper: {
-          // Le dialogue sort du flux de la page : il reprend ici la police sans-serif de l'accueil.
           className: "home-page-sans",
           sx: {
             borderRadius: 3,
@@ -95,9 +115,9 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
       </IconButton>
 
       <DialogContent sx={{ p: 0 }}>
-        {data?.cover ? (
+        {coverSrc ? (
           <Box sx={{ position: "relative", width: "100%", aspectRatio: "16/10", bgcolor: "var(--bg-elev)" }}>
-            <CoverPhoto src={data.cover} alt={place.name} />
+            <CoverPhoto src={coverSrc} alt={place?.name ?? ""} />
           </Box>
         ) : (
           <Box sx={{ height: 48 }} />
@@ -113,6 +133,18 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
             <Typography variant="h4" component="h2" sx={{ mt: 0.5, fontSize: { xs: "1.75rem", md: "2rem" } }}>
               {place?.name}
             </Typography>
+            {showTypeChip && kindLabel ? (
+              <Chip
+                size="small"
+                label={kindLabel}
+                sx={{
+                  mt: 1.25,
+                  bgcolor: "var(--surface)",
+                  border: "1px solid var(--border)",
+                  fontWeight: 600,
+                }}
+              />
+            ) : null}
           </Box>
 
           {body ? (
