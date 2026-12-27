@@ -462,6 +462,11 @@
       "waiting-room": "Waiting room",
       "sit": "Seating area",
       "stairs": "Stairs",
+      "outside": "Outside",
+      "reception": "Reception",
+      "parking": "Parking",
+      "terrace": "Terrace",
+      "security": "Security",
       "other": "Other view",
       "video": "Video"
     },

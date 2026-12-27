@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Box, Stack, Typography } from "@mui/material";
+import { Box, Chip, Stack, Typography } from "@mui/material";
+import { alpha, useTheme } from "@mui/material/styles";
 import { useTranslations } from "next-intl";
 
 const LOGO_SRC = "/images/brands/multi-caixa.png";
@@ -11,6 +12,8 @@ const LOGO_SRC = "/images/brands/multi-caixa.png";
  */
 export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
   const t = useTranslations("payments.multicaixa");
+  const theme = useTheme();
+  const infoMain = theme.palette.info.main;
 
   const compact = variant === "compact";
 
@@ -19,8 +22,8 @@ export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
       role="note"
       sx={{
         borderRadius: { xs: 3, md: "14px" },
-        border: "1px solid color-mix(in srgb, var(--primary) 35%, var(--border))",
-        bgcolor: "color-mix(in srgb, var(--primary) 8%, var(--card-color))",
+        border: `1px solid ${alpha(infoMain, 0.42)}`,
+        bgcolor: alpha(infoMain, 0.08),
         px: compact ? 2 : { xs: 2.5, md: 3 },
         py: compact ? 1.5 : { xs: 2, md: 2.25 },
         ...sx,
@@ -53,19 +56,20 @@ export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
           />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="overline"
+          <Chip
+            label={t("kicker")}
+            size="small"
+            color="info"
+            variant="outlined"
             sx={{
-              display: "block",
-              color: "var(--primary)",
-              letterSpacing: "0.12em",
+              mb: 0.75,
+              height: 22,
               fontSize: 10,
-              lineHeight: 1.3,
-              mb: 0.35,
+              letterSpacing: "0.1em",
+              fontWeight: 600,
+              textTransform: "uppercase",
             }}
-          >
-            {t("kicker")}
-          </Typography>
+          />
           <Typography
             sx={{
               fontWeight: 600,

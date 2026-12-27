@@ -462,6 +462,11 @@
       "waiting-room": "Sala de espera",
       "sit": "Zona de estar",
       "stairs": "Escadas",
+      "outside": "Exterior",
+      "reception": "Receção",
+      "parking": "Estacionamento",
+      "terrace": "Terraço",
+      "security": "Segurança",
       "other": "Outra vista",
       "video": "Vídeo"
     },
