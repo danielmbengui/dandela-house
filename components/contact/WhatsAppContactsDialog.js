@@ -159,7 +159,7 @@ export default function WhatsAppContactsDialog({ open, onClose, contacts }) {
                   p: 1.35,
                   borderRadius: "14px",
                   border: "1px solid var(--border)",
-                  bgcolor: "color-mix(in srgb, var(--font-color) 3%, var(--card-color))",
+                  bgcolor: "var(--card-color)",
                   textDecoration: "none",
                   color: "inherit",
                   transition:

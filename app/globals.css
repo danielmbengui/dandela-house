@@ -26,8 +26,8 @@
   --text-reverse: #f8f3ec;
   --font-reverse-color: var(--text-reverse);
 
-  --surface: rgba(255, 255, 255, 0.78);
-  --surface-strong: rgba(255, 255, 255, 0.94);
+  --surface: var(--card-color);
+  --surface-strong: var(--card-color);
   --border: rgba(23, 23, 23, 0.1);
   --border-strong: rgba(23, 23, 23, 0.18);
   --card-border: var(--border);
@@ -66,14 +66,14 @@
 
   --background-color: #140f10;
   --font-color: #ededed;
-  --card-color: #231a1c;
+  --card-color: #25262b;
 
   --text-muted: #a1a1a8;
   --text-faint: #6e6e76;
   --text-reverse: #171717;
 
-  --surface: rgba(35, 26, 28, 0.72);
-  --surface-strong: rgba(35, 26, 28, 0.94);
+  --surface: var(--card-color);
+  --surface-strong: var(--card-color);
   --border: rgba(255, 255, 255, 0.1);
   --border-strong: rgba(255, 255, 255, 0.18);
 

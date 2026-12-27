@@ -456,7 +456,7 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
           px: { xs: 2.5, md: 3.5 },
           py: 2.25,
           borderTop: "1px solid var(--border)",
-          bgcolor: "color-mix(in srgb, var(--font-color) 4%, var(--card-color))",
+          bgcolor: "var(--card-color)",
         }}
       >
         <Stack spacing={0.75}>

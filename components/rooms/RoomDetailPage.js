@@ -2,6 +2,9 @@
 
 import Image from "next/image";
 import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
   Box,
   Button,
   Chip,
@@ -10,19 +13,14 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import BedOutlinedIcon from "@mui/icons-material/BedOutlined";
-import KitchenOutlinedIcon from "@mui/icons-material/KitchenOutlined";
-import AcUnitOutlinedIcon from "@mui/icons-material/AcUnitOutlined";
-import ShowerOutlinedIcon from "@mui/icons-material/ShowerOutlined";
-import TvOutlinedIcon from "@mui/icons-material/TvOutlined";
-import WifiOutlinedIcon from "@mui/icons-material/WifiOutlined";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import StarOutlinedIcon from "@mui/icons-material/StarOutlined";
 import BalconyOutlinedIcon from "@mui/icons-material/BalconyOutlined";
-import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
-import MicrowaveOutlinedIcon from "@mui/icons-material/MicrowaveOutlined";
-import WindowOutlinedIcon from "@mui/icons-material/WindowOutlined";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
+import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import StayBookingForm from "@/components/booking/StayBookingForm";
@@ -33,8 +31,19 @@ import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
 import { formatRoomPrice } from "@/lib/format";
+import { roomDetailHref } from "@/lib/rooms";
+import { isEquipmentFeatured } from "@/lib/roomEquipments";
+import EquipmentIcon from "@/components/rooms/EquipmentIcon";
 
-const EQUIPMENT_GRID_SX = {
+const EQUIPMENT_LIST_SX = {
+  listStyle: "none",
+  m: 0,
+  p: 0,
+  display: "flex",
+  flexDirection: "column",
+};
+
+const FEATURED_EQUIPMENT_GRID_SX = {
   listStyle: "none",
   m: 0,
   p: 0,
@@ -43,22 +52,13 @@ const EQUIPMENT_GRID_SX = {
   gap: 1.25,
 };
 
-const ICONS = {
-  bed: BedOutlinedIcon,
-  kitchenette: KitchenOutlinedIcon,
-  fridge: Inventory2OutlinedIcon,
-  ac: AcUnitOutlinedIcon,
-  bathroom: ShowerOutlinedIcon,
-  tv: TvOutlinedIcon,
-  balcony: BalconyOutlinedIcon,
-  wifi: WifiOutlinedIcon,
-  microwave: MicrowaveOutlinedIcon,
-  oven: KitchenOutlinedIcon,
-  window: WindowOutlinedIcon,
-};
-
-function EquipmentFeatureCard({ featureKey, label, highlightBalcony, component = "li" }) {
-  const Icon = ICONS[featureKey] ?? BedOutlinedIcon;
+function EquipmentFeaturedCard({
+  code,
+  featureKey,
+  label,
+  highlightBalcony = false,
+  component = "li",
+}) {
   return (
     <GlassCard
       component={component}
@@ -69,25 +69,16 @@ function EquipmentFeatureCard({ featureKey, label, highlightBalcony, component =
         p: 1.25,
         minWidth: 0,
         borderRadius: "16px",
+        borderColor: "color-mix(in srgb, var(--gold-soft) 48%, var(--border))",
+        boxShadow: "0 10px 28px -20px color-mix(in srgb, var(--gold-soft) 35%, transparent)",
         ...(highlightBalcony
           ? {
               borderColor: "color-mix(in srgb, var(--secondary) 45%, var(--border))",
-              bgcolor: "color-mix(in srgb, var(--secondary) 12%, var(--surface))",
-              boxShadow: "0 12px 32px -18px var(--secondary-glow)",
             }
           : {}),
-        "&:hover": {
-          transform: "translateY(-2px)",
-          borderColor: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
-        },
-        "&:hover .equipment-icon": {
-          bgcolor: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
-          color: highlightBalcony ? "var(--secondary-contrast)" : "#fff",
-        },
       }}
     >
       <Box
-        className="equipment-icon"
         aria-hidden
         sx={{
           width: 38,
@@ -98,15 +89,58 @@ function EquipmentFeatureCard({ featureKey, label, highlightBalcony, component =
           placeItems: "center",
           bgcolor: highlightBalcony ? "var(--secondary-glow)" : "var(--primary-glow)",
           color: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
-          transition: "background-color 300ms ease, color 300ms ease",
         }}
       >
-        <Icon sx={{ fontSize: 20 }} />
+        <EquipmentIcon code={code} featureKey={featureKey} size={22} />
+      </Box>
+      <Typography sx={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3, minWidth: 0, overflowWrap: "anywhere" }}>
+        {label}
+      </Typography>
+    </GlassCard>
+  );
+}
+
+function EquipmentFeatureRow({ code, featureKey, label, highlightBalcony = false, component = "li" }) {
+  return (
+    <Box
+      component={component}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.25,
+        py: 1.15,
+        minWidth: 0,
+        borderBottom: "1px solid var(--border)",
+        "&:last-child": { borderBottom: "none" },
+        ...(highlightBalcony
+          ? {
+              borderInlineStart: "3px solid var(--secondary)",
+              pl: 1.25,
+              ml: -1.25,
+            }
+          : {}),
+      }}
+    >
+      <Box
+        className="equipment-icon"
+        aria-hidden
+        sx={{
+          width: 36,
+          height: 36,
+          flexShrink: 0,
+          borderRadius: "10px",
+          display: "grid",
+          placeItems: "center",
+          bgcolor: highlightBalcony ? "var(--secondary-glow)" : "var(--primary-glow)",
+          color: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
+        }}
+      >
+        <EquipmentIcon code={code} featureKey={featureKey} size={20} />
       </Box>
       <Typography sx={{ fontSize: 14, fontWeight: 500, lineHeight: 1.3, minWidth: 0, overflowWrap: "anywhere" }}>
         {label}
       </Typography>
-    </GlassCard>
+    </Box>
   );
 }
 
@@ -204,6 +238,100 @@ export default function RoomDetailPage({
   const videoItems = room.videoItems?.length ? room.videoItems : (room.videos ?? []).map((url) => ({ url, type: "video" }));
   const capacityText = capacityLine(room, t);
 
+  const catalogRooms = useMemo(() => {
+    const list = (homeRooms?.length ? homeRooms : [room]).filter((r) => r && !r.comingSoon);
+    return [...list].sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
+  }, [homeRooms, room]);
+
+  const { prevRoom, nextRoom } = useMemo(() => {
+    const currentId = String(room.id ?? "").trim();
+    const currentSlug = String(room.slug ?? "").trim();
+    const idx = catalogRooms.findIndex((r) => {
+      const id = String(r.id ?? "").trim();
+      const slug = String(r.slug ?? "").trim();
+      return (currentId && id === currentId) || (currentSlug && slug === currentSlug);
+    });
+    if (idx < 0) return { prevRoom: null, nextRoom: null };
+    return {
+      prevRoom: idx > 0 ? catalogRooms[idx - 1] : null,
+      nextRoom: idx < catalogRooms.length - 1 ? catalogRooms[idx + 1] : null,
+    };
+  }, [catalogRooms, room.id, room.slug]);
+
+  const showCatalogEquipment =
+    room.hasEntityEquipments === true && (room.equipmentCategories?.length ?? 0) > 0;
+
+  const featuredEquipmentItems = useMemo(() => {
+    if (!showCatalogEquipment) return [];
+    const seen = new Set();
+    /** @type {typeof room.equipmentCategories[0]["items"]} */
+    const list = [];
+    for (const group of room.equipmentCategories ?? []) {
+      for (const item of group.items ?? []) {
+        if (!isEquipmentFeatured(item)) continue;
+        const key = String(item.uid_equipment || item.code || item.name || "").trim();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        list.push(item);
+      }
+    }
+    return list;
+  }, [room.equipmentCategories, showCatalogEquipment]);
+
+  const featuredEquipmentKeys = useMemo(
+    () =>
+      new Set(
+        featuredEquipmentItems.map((item) =>
+          String(item.uid_equipment || item.code || item.name || "").trim(),
+        ),
+      ),
+    [featuredEquipmentItems],
+  );
+
+  const equipmentAccordionGroups = useMemo(() => {
+    if (!showCatalogEquipment) return [];
+    return (room.equipmentCategories ?? [])
+      .map((group, groupIndex) => {
+        const items = (group.items ?? []).filter((item) => {
+          if (isEquipmentFeatured(item)) return false;
+          const key = String(item.uid_equipment || item.code || item.name || "").trim();
+          if (key && featuredEquipmentKeys.has(key)) return false;
+          return true;
+        });
+        return { group, groupIndex, items };
+      })
+      .filter((entry) => entry.items.length > 0);
+  }, [room.equipmentCategories, featuredEquipmentKeys, showCatalogEquipment]);
+
+  const equipmentItemLabel = (item) => {
+    const featureKey = item.featureKey ?? "bed";
+    const base =
+      item.name || tRooms(`features.${featureKey}`, { defaultValue: featureKey });
+    const qty = Math.max(1, Number(item.quantity) || 1);
+    return qty > 1 ? `${base} (${qty})` : base;
+  };
+
+  const equipmentAccordionSx = {
+    bgcolor: "transparent",
+    boxShadow: "none",
+    border: "none",
+    borderRadius: "0 !important",
+    borderBottom: "1px solid var(--border)",
+    "&:before": { display: "none" },
+    "&.Mui-expanded": { margin: 0 },
+    "&:last-of-type": { borderBottom: "none" },
+  };
+
+  const navBtnSx = {
+    color: "#f3ede2",
+    textTransform: "none",
+    fontWeight: 500,
+    minWidth: 0,
+    px: { xs: 1, sm: 1.5 },
+    "&:hover": { bgcolor: "rgba(243,237,226,0.1)" },
+    "&.Mui-disabled": { color: "rgba(243,237,226,0.35)" },
+  };
+
   return (
     <Box component="article" className="home-page-sans" sx={{ pb: { xs: 8, md: 12 } }}>
       <Box
@@ -223,19 +351,46 @@ export default function RoomDetailPage({
           }}
         />
         <Container maxWidth="lg" sx={{ position: "relative", pt: 3, pb: 4, minHeight: "inherit" }}>
-          <Button
-            component={Link}
-            href={{ pathname: "/", hash: "rooms" }}
-            startIcon={<ArrowBackIcon />}
-            sx={{
-              color: "#f3ede2",
-              textTransform: "none",
-              fontWeight: 500,
-              "&:hover": { bgcolor: "rgba(243,237,226,0.1)" },
-            }}
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1 }}
           >
-            {t("back")}
-          </Button>
+            <Button
+              component={Link}
+              href={{ pathname: "/", hash: "rooms" }}
+              startIcon={<ArrowBackIcon />}
+              sx={navBtnSx}
+            >
+              {t("back")}
+            </Button>
+            <Stack direction="row" spacing={0.5} sx={{ alignItems: "center" }}>
+              <Button
+                component={prevRoom ? Link : "span"}
+                href={prevRoom ? roomDetailHref(prevRoom) : undefined}
+                disabled={!prevRoom}
+                startIcon={<ChevronLeftIcon />}
+                aria-label={t("prevRoomAria")}
+                sx={navBtnSx}
+              >
+                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                  {t("prevRoom")}
+                </Box>
+              </Button>
+              <Button
+                component={nextRoom ? Link : "span"}
+                href={nextRoom ? roomDetailHref(nextRoom) : undefined}
+                disabled={!nextRoom}
+                endIcon={<ChevronRightIcon />}
+                aria-label={t("nextRoomAria")}
+                sx={navBtnSx}
+              >
+                <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>
+                  {t("nextRoom")}
+                </Box>
+              </Button>
+            </Stack>
+          </Stack>
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2}
@@ -304,7 +459,7 @@ export default function RoomDetailPage({
                     p: 2.5,
                     borderRadius: cardRadius,
                     border: "1px solid var(--border)",
-                    bgcolor: "color-mix(in srgb, var(--font-color) 4%, var(--card-color))",
+                    bgcolor: "var(--card-color)",
                   }}
                 >
                   <Typography variant="overline" sx={{ color: "var(--primary)", letterSpacing: "0.12em" }}>
@@ -345,22 +500,16 @@ export default function RoomDetailPage({
                 <Typography variant="h2" sx={{ fontSize: "1.35rem", mb: 2 }}>
                   {t("equipmentTitle")}
                 </Typography>
-                {room.equipmentCategories?.length > 0 ? (
-                  <Stack spacing={2.5}>
-                    {room.equipmentCategories.map((group) => {
-                      const groupKey =
-                        group.uid_equipments_category ?? group.category_code ?? "other";
-                      const groupLabel =
-                        group.category_name
-                        || group.category_code
-                        || t("equipmentCategoryOther");
-                      return (
-                        <Box key={groupKey}>
+                {showCatalogEquipment ? (
+                  <Stack spacing={2}>
+                    {featuredEquipmentItems.length > 0 ? (
+                      <Box>
+                        <Stack direction="row" spacing={0.75} sx={{ alignItems: "center", mb: 1.25 }}>
+                          <StarOutlinedIcon sx={{ fontSize: 18, color: "var(--gold-soft)" }} aria-hidden />
                           <Typography
                             component="h3"
                             variant="subtitle2"
                             sx={{
-                              mb: 1.25,
                               fontWeight: 700,
                               letterSpacing: "0.04em",
                               color: "var(--text-muted)",
@@ -368,42 +517,93 @@ export default function RoomDetailPage({
                               fontSize: 12,
                             }}
                           >
-                            {groupLabel}
+                            {t("equipmentFeaturedTitle")}
                           </Typography>
-                          <Box component="ul" sx={EQUIPMENT_GRID_SX}>
-                            {group.items.map((item) => {
-                              const featureKey = item.featureKey ?? "bed";
-                              const highlightBalcony =
-                                featureKey === "balcony" && room.hasBalcony;
-                              const qty = item.number > 1 ? ` ×${item.number}` : "";
-                              const label =
-                                (item.name || tRooms(`features.${featureKey}`, { defaultValue: featureKey }))
-                                + qty;
-                              return (
-                                <EquipmentFeatureCard
-                                  key={item.uid || `${item.code}-${item.uid_equipment}`}
-                                  featureKey={featureKey}
-                                  label={label}
-                                  highlightBalcony={highlightBalcony}
-                                />
-                              );
-                            })}
-                          </Box>
+                        </Stack>
+                        <Box component="ul" sx={FEATURED_EQUIPMENT_GRID_SX}>
+                          {featuredEquipmentItems.map((item) => {
+                            const featureKey = item.featureKey ?? "bed";
+                            return (
+                              <EquipmentFeaturedCard
+                                key={`featured-${item.uid_equipment || item.code}`}
+                                code={item.code}
+                                featureKey={featureKey}
+                                label={equipmentItemLabel(item)}
+                                highlightBalcony={featureKey === "balcony" && room.hasBalcony}
+                              />
+                            );
+                          })}
                         </Box>
+                      </Box>
+                    ) : null}
+
+                    {equipmentAccordionGroups.length > 0 ? (
+                      <GlassCard sx={{ p: { xs: 1.5, sm: 2 }, overflow: "hidden" }}>
+                    {equipmentAccordionGroups.map(({ group, groupIndex, items: accordionItems }) => {
+                      const groupKey =
+                        group.uid_equipments_category
+                        ?? group.category_code
+                        ?? `other-${groupIndex}`;
+                      const groupLabel =
+                        group.category_name
+                        || group.category_code
+                        || t("equipmentCategoryOther");
+                      const panelId = `equipment-panel-${groupKey}`;
+                      const headerId = `equipment-header-${groupKey}`;
+
+                      return (
+                        <Accordion key={groupKey} defaultExpanded disableGutters elevation={0} sx={equipmentAccordionSx}>
+                          <AccordionSummary
+                            expandIcon={<ExpandMoreIcon sx={{ color: "var(--text-muted)" }} />}
+                            aria-controls={panelId}
+                            id={headerId}
+                            sx={{
+                              minHeight: 48,
+                              px: 1.5,
+                              "& .MuiAccordionSummary-content": { my: 1 },
+                            }}
+                          >
+                            <Typography
+                              component="span"
+                              variant="subtitle2"
+                              sx={{
+                                fontWeight: 700,
+                                letterSpacing: "0.04em",
+                                color: "var(--text-muted)",
+                                textTransform: "uppercase",
+                                fontSize: 12,
+                              }}
+                            >
+                              {groupLabel}
+                            </Typography>
+                          </AccordionSummary>
+                          <AccordionDetails sx={{ pt: 0, px: 0.5, pb: 1 }}>
+                            <Box component="ul" sx={EQUIPMENT_LIST_SX}>
+                              {accordionItems.map((item) => {
+                                const featureKey = item.featureKey ?? "bed";
+                                const equipKey = item.uid_equipment || item.code || item.name;
+                                return (
+                                  <EquipmentFeatureRow
+                                    key={equipKey}
+                                    code={item.code}
+                                    featureKey={featureKey}
+                                    label={equipmentItemLabel(item)}
+                                    highlightBalcony={featureKey === "balcony" && room.hasBalcony}
+                                  />
+                                );
+                              })}
+                            </Box>
+                          </AccordionDetails>
+                        </Accordion>
                       );
                     })}
+                      </GlassCard>
+                    ) : null}
                   </Stack>
                 ) : (
-                  <Box component="ul" sx={EQUIPMENT_GRID_SX}>
-                    {room.equipmentKeys.map((key) => (
-                      <EquipmentFeatureCard
-                        key={key}
-                        featureKey={key}
-                        label={tRooms(`features.${key}`, { defaultValue: key })}
-                        highlightBalcony={key === "balcony" && room.hasBalcony}
-                      />
-                    ))}
-                  </Box>
+                  <Typography variant="body2" sx={{ color: "var(--text-muted)", lineHeight: 1.55 }}>
+                    {t("equipmentEmpty")}
+                  </Typography>
                 )}
               </Box>
 

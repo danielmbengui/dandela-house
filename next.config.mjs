@@ -12,6 +12,7 @@ const threeModule = "./node_modules/three/build/three.module.js";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  serverExternalPackages: ["mysql2"],
   turbopack: {
     resolveAlias: {
       three: threeModule,

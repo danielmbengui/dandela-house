@@ -13,7 +13,7 @@ const LOGO_SRC = "/images/brands/multi-caixa.png";
 export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
   const t = useTranslations("payments.multicaixa");
   const theme = useTheme();
-  const infoMain = theme.palette.info.main;
+  const successMain = theme.palette.success.main;
 
   const compact = variant === "compact";
 
@@ -22,8 +22,8 @@ export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
       role="note"
       sx={{
         borderRadius: { xs: 3, md: "14px" },
-        border: `1px solid ${alpha(infoMain, 0.42)}`,
-        bgcolor: alpha(infoMain, 0.08),
+        border: `1px solid ${alpha(successMain, 0.38)}`,
+        bgcolor: alpha(successMain, 0.09),
         px: compact ? 2 : { xs: 2.5, md: 3 },
         py: compact ? 1.5 : { xs: 2, md: 2.25 },
         ...sx,
@@ -38,20 +38,16 @@ export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
           sx={{
             flexShrink: 0,
             width: compact ? 52 : { xs: 56, md: 64 },
-            height: compact ? 52 : { xs: 56, md: 64 },
-            borderRadius: 2,
-            bgcolor: "#fff",
-            border: "1px solid var(--border)",
-            display: "grid",
-            placeItems: "center",
-            p: 0.75,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
           <Image
             src={LOGO_SRC}
             alt={t("logoAlt")}
-            width={compact ? 44 : 52}
-            height={compact ? 44 : 52}
+            width={compact ? 52 : 56}
+            height={compact ? 52 : 56}
             style={{ width: "100%", height: "auto", objectFit: "contain" }}
           />
         </Box>
@@ -59,7 +55,7 @@ export default function MulticaixaComingSoon({ variant = "inline", sx = {} }) {
           <Chip
             label={t("kicker")}
             size="small"
-            color="info"
+            color="success"
             variant="outlined"
             sx={{
               mb: 0.75,

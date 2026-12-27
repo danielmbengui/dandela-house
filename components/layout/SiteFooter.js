@@ -188,7 +188,7 @@ export default function SiteFooter({ location = null }) {
               order: { xs: 2, md: 5 },
               p: { xs: 2.5, md: 2.25 },
               borderRadius: "16px",
-              bgcolor: "color-mix(in srgb, var(--font-color) 4%, var(--card-color))",
+              bgcolor: "var(--card-color)",
               border: "1px solid var(--border)",
             }}
           >
