@@ -79,6 +79,7 @@
       "hintStairs": "Drag to rotate · click the stairs to change floor",
       "floorsLabel": "Choose a floor",
       "floorName": "{floor, plural, =0 {Ground floor} other {{floor, selectordinal, one {#st floor} two {#nd floor} few {#rd floor} other {#th floor}}}}",
+      "floorChip": "{floor, plural, =0 {GF} other {#}}",
       "floorShort": "{floor}",
       "basementName": "Basement {level}",
       "onThisFloor": "On this floor",
@@ -87,6 +88,9 @@
         "room": "Room",
         "break-room": "Lounge",
         "waiting-room": "Waiting room",
+        "reception": "Reception",
+        "security": "Security",
+        "cleaning-room": "Housekeeping",
         "kitchen": "Kitchen",
         "terrace": "Terrace",
         "parking": "Parking",
@@ -106,6 +110,7 @@
         "security": "Security",
         "reception": "Reception",
         "terrace": "Terrace",
+        "cleaningRoom": "Housekeeping",
         "other": "Other"
       },
       "zones": {
@@ -510,6 +515,14 @@
     "gridLevelFallback": "level {level}",
     "rawJson": "Raw JSON (active floor)",
     "gridOrigin": "Origin 1/1 at bottom left — X horizontal, Y vertical."
+  },
+  "payments": {
+    "multicaixa": {
+      "logoAlt": "Multicaixa Express",
+      "kicker": "Coming soon",
+      "title": "Book and pay with Multicaixa",
+      "body": "You’ll soon be able to confirm your stay and pay online with Multicaixa, alongside WhatsApp, Airbnb and reception."
+    }
   },
   "consent": {
     "title": "Cookies",

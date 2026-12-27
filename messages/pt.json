@@ -79,6 +79,7 @@
       "hintStairs": "Arraste para rodar · clique nas escadas para mudar de piso",
       "floorsLabel": "Escolher um piso",
       "floorName": "{floor, plural, =0 {Rés-do-chão} other {#.º andar}}",
+      "floorChip": "{floor, plural, =0 {R/C} other {#}}",
       "floorShort": "{floor}",
       "basementName": "Cave {level}",
       "onThisFloor": "Neste piso",
@@ -87,6 +88,9 @@
         "room": "Quarto",
         "break-room": "Sala de descanso",
         "waiting-room": "Sala de espera",
+        "reception": "Receção",
+        "security": "Segurança",
+        "cleaning-room": "Arrumação / limpeza",
         "kitchen": "Cozinha",
         "terrace": "Terraço",
         "parking": "Estacionamento",
@@ -106,6 +110,7 @@
         "security": "Segurança",
         "reception": "Receção",
         "terrace": "Terraço",
+        "cleaningRoom": "Arrumação / limpeza",
         "other": "Outro"
       },
       "zones": {
@@ -510,6 +515,14 @@
     "gridLevelFallback": "nível {level}",
     "rawJson": "JSON bruto (piso ativo)",
     "gridOrigin": "Origem 1/1 no canto inferior esquerdo — eixo X horizontal, Y vertical."
+  },
+  "payments": {
+    "multicaixa": {
+      "logoAlt": "Multicaixa Express",
+      "kicker": "Em breve",
+      "title": "Reserva e pagamento via Multicaixa",
+      "body": "Em breve poderá confirmar a estadia e pagar online com Multicaixa, para além do WhatsApp, Airbnb e da receção."
+    }
   },
   "consent": {
     "title": "Cookies",

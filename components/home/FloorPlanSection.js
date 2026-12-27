@@ -71,6 +71,7 @@ function ToneBar({ color }) {
  * @param {{
  *   rooms?: typeof homeRooms,
  *   commons?: object[],
+ *   services?: object[],
  *   floorPlan?: { floors?: object[] } | null,
  *   featuredRoom?: { id?: string, slug?: string, name?: string, floor?: number|null } | null,
  *   variant?: "home" | "room",
@@ -80,6 +81,7 @@ function ToneBar({ color }) {
 export default function FloorPlanSection({
   rooms: roomsProp,
   commons,
+  services = [],
   floorPlan,
   featuredRoom = null,
   variant = "home",
@@ -105,8 +107,11 @@ export default function FloorPlanSection({
       const normalized = normalizeFloorZoneType(rawType);
       const i18nKey = dbZoneI18nKey(normalized);
       if (!i18nKey) return "";
-      const key = `zoneTypes.${i18nKey}`;
-      return t.has(key) ? t(key) : normalized;
+      const zoneKey = `zoneTypes.${i18nKey}`;
+      if (t.has(zoneKey)) return t(zoneKey);
+      const kindKey = `kinds.${normalized}`;
+      if (t.has(kindKey)) return t(kindKey);
+      return normalized;
     },
     [t],
   );
@@ -125,7 +130,12 @@ export default function FloorPlanSection({
 
   /** Étages + textes affichés sur la maquette (nom du lieu, type de zone, destination de l'escalier). */
   const floors = useMemo(() => {
-    const built = buildHomeFloors({ rooms, commons: commons ?? [], floorPlan });
+    const built = buildHomeFloors({
+      rooms,
+      commons: commons ?? [],
+      services: services ?? [],
+      floorPlan,
+    });
     const withStairs = built.filter((floor) => floor.hasStairs);
 
     return built.map((floor) => {
@@ -160,7 +170,7 @@ export default function FloorPlanSection({
       }
       return { ...floor, stairsTarget, texts };
     });
-  }, [rooms, commons, floorPlan, floorName, zoneTypeLabel, areaZoneType, zoneAreaTitle]);
+  }, [rooms, commons, services, floorPlan, floorName, zoneTypeLabel, areaZoneType, zoneAreaTitle]);
 
   const pinned = useMemo(
     () => (featuredRoom ? findRoomOnFloorPlan(floors, featuredRoom) : null),
@@ -337,7 +347,7 @@ export default function FloorPlanSection({
                   pointerEvents: "none",
                 }}
               >
-                {canvasActive.name?.trim() || floorName(canvasActive.level)}
+                {floorName(canvasActive.level)}
               </Typography>
 
               {/* Sélecteur d'étage, du plus bas au plus haut : le rez-de-chaussée d'abord */}
@@ -356,8 +366,8 @@ export default function FloorPlanSection({
                         component="button"
                         type="button"
                         aria-pressed={current}
-                        aria-label={floor.name?.trim() || floorName(floor.level)}
-                        title={floor.name?.trim() || floorName(floor.level)}
+                        aria-label={floorName(floor.level)}
+                        title={floorName(floor.level)}
                         onClick={() => selectFloor(floor.level)}
                         sx={{
                           minWidth: 44,
@@ -378,7 +388,7 @@ export default function FloorPlanSection({
                           "&:focus-visible": { outline: "2px solid var(--primary)", outlineOffset: 2 },
                         }}
                       >
-                        {t("floorShort", { floor: floor.level })}
+                        {t("floorChip", { floor: floor.level })}
                       </Box>
                     );
                   })}

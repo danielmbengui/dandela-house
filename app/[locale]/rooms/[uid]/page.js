@@ -5,7 +5,12 @@ import RoomDetailPage from "@/components/rooms/RoomDetailPage";
 import { fetchEntityLocation } from "@/lib/api/location";
 import { fetchRoomStayBlocks } from "@/lib/api/roomAvailability";
 import { fetchHouseFloorPlan } from "@/lib/api/floorPlan";
-import { fetchHomeRooms, fetchHouseCommonPlaces, fetchRoomByUid } from "@/lib/api/rooms";
+import {
+  fetchHomeRooms,
+  fetchHouseCommonPlaces,
+  fetchHouseServicePlaces,
+  fetchRoomByUid,
+} from "@/lib/api/rooms";
 import { routing } from "@/i18n/routing";
 
 export async function generateStaticParams() {
@@ -49,13 +54,15 @@ export default async function Page({ params }) {
   const year = new Date().getFullYear();
   const stayRange = { from: `${year}-01-01`, to: `${year + 2}-12-31` };
 
-  const [stayBlocks, entityLocation, homeRooms, floorPlanCommons, floorPlan] = await Promise.all([
-    fetchRoomStayBlocks(uid, stayRange).catch(() => []),
-    fetchEntityLocation(locale),
-    fetchHomeRooms(),
-    fetchHouseCommonPlaces(),
-    fetchHouseFloorPlan(),
-  ]);
+  const [stayBlocks, entityLocation, homeRooms, floorPlanCommons, floorPlanServices, floorPlan] =
+    await Promise.all([
+      fetchRoomStayBlocks(uid, stayRange).catch(() => []),
+      fetchEntityLocation(locale),
+      fetchHomeRooms(),
+      fetchHouseCommonPlaces(),
+      fetchHouseServicePlaces(),
+      fetchHouseFloorPlan(),
+    ]);
 
   return (
     <RoomDetailPage
@@ -64,6 +71,7 @@ export default async function Page({ params }) {
       airbnbHref={entityLocation?.airbnbHref ?? null}
       homeRooms={homeRooms}
       floorPlanCommons={floorPlanCommons}
+      floorPlanServices={floorPlanServices}
       floorPlan={floorPlan}
     />
   );

@@ -30,6 +30,7 @@ import FloorPlanSection from "@/components/home/FloorPlanSection";
 import RoomMediaGallery from "@/components/rooms/RoomMediaGallery";
 import RoomStayCalendar from "@/components/rooms/RoomStayCalendar";
 import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
+import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
 import { formatRoomPrice } from "@/lib/format";
 
@@ -113,6 +114,7 @@ function capacityLine(room, t) {
  *   airbnbHref?: string|null,
  *   homeRooms?: object[],
  *   floorPlanCommons?: object[],
+ *   floorPlanServices?: object[],
  *   floorPlan?: { floors?: object[] } | null,
  * }} props
  */
@@ -122,6 +124,7 @@ export default function RoomDetailPage({
   airbnbHref = null,
   homeRooms = [],
   floorPlanCommons = [],
+  floorPlanServices = [],
   floorPlan = null,
 }) {
   const [photosExpanded, setPhotosExpanded] = useState(false);
@@ -349,16 +352,19 @@ export default function RoomDetailPage({
               </Box>
 
               {!room.comingSoon ? (
-                <StayBookingForm
-                  layout="sidebar"
-                  rooms={[room]}
-                  roomId={room.id}
-                  roomMessage={tBooking("roomNamed", { name: room.name })}
-                  airbnbHref={airbnbHref}
-                  title={t("bookingTitle")}
-                  subtitle={t("bookingSubtitle")}
-                  sx={{ width: "100%" }}
-                />
+                <Stack spacing={2} sx={{ width: "100%" }}>
+                  <MulticaixaComingSoon variant="compact" />
+                  <StayBookingForm
+                    layout="sidebar"
+                    rooms={[room]}
+                    roomId={room.id}
+                    roomMessage={tBooking("roomNamed", { name: room.name })}
+                    airbnbHref={airbnbHref}
+                    title={t("bookingTitle")}
+                    subtitle={t("bookingSubtitle")}
+                    sx={{ width: "100%" }}
+                  />
+                </Stack>
               ) : (
                 <Chip label={tRooms("soon")} color="default" />
               )}
@@ -397,6 +403,7 @@ export default function RoomDetailPage({
         <FloorPlanSection
           rooms={homeRooms.length ? homeRooms : [room]}
           commons={floorPlanCommons}
+          services={floorPlanServices}
           floorPlan={floorPlan}
           featuredRoom={room}
           variant="room"

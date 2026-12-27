@@ -21,6 +21,7 @@ import {
   fetchBookableRoomCards,
   fetchHomeRooms,
   fetchHouseCommonPlaces,
+  fetchHouseServicePlaces,
   mergeRoomCapacityFields,
   minHomeRoomPrice,
 } from "@/lib/api/rooms";
@@ -34,7 +35,7 @@ export default async function HomePage() {
     weekday: (isoDay) => tOpeningHours(`weekdays.${WEEKDAY_ISO_TO_KEY[isoDay]}`),
   };
 
-  const [entityBanners, apiRooms, bookableRooms, entityLocation, apiGallery, commonPlaces, floorPlan, priceSummary, receptionHoursDisplay] =
+  const [entityBanners, apiRooms, bookableRooms, entityLocation, apiGallery, commonPlaces, servicePlaces, floorPlan, priceSummary, receptionHoursDisplay] =
     await Promise.all([
       fetchEntityBanners(locale),
       fetchHomeRooms(),
@@ -42,6 +43,7 @@ export default async function HomePage() {
       fetchEntityLocation(locale),
       fetchHouseGalleryImages(),
       fetchHouseCommonPlaces(),
+      fetchHouseServicePlaces(),
       fetchHouseFloorPlan(),
       fetchHouseMinRoomPrice(),
       fetchReceptionHoursDisplay(locale, openingHoursCopy),
@@ -83,7 +85,12 @@ export default async function HomePage() {
         airbnbHref={entityLocation?.airbnbHref ?? null}
       />
       <MarqueeStrip items={marqueeItems} />
-      <FloorPlanSection rooms={roomsForHome} commons={commonPlaces} floorPlan={floorPlan} />
+      <FloorPlanSection
+        rooms={roomsForHome}
+        commons={commonPlaces}
+        services={servicePlaces}
+        floorPlan={floorPlan}
+      />
       <RoomsSection rooms={roomsForHome} airbnbHref={entityLocation?.airbnbHref ?? null} />
       <VideoTourSection />
       <ExperienceSection />

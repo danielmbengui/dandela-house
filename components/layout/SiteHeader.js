@@ -95,10 +95,18 @@ function useActiveNavSection(pathname) {
 }
 
 function isNavItemActive(item, activeHash, pathname) {
-  if (item.pathname && pathname === item.pathname) return true;
+  if (item.pathname === "/" && pathname === "/") return true;
+  if (item.pathname && item.pathname !== "/" && pathname === item.pathname) return true;
   if (item.hash && activeHash === item.hash) return true;
   return false;
 }
+
+function navItemHref(item) {
+  if (item.pathname) return item.pathname;
+  return { pathname: "/", hash: item.hash };
+}
+
+const ROOM_DETAIL_PATH = /^\/rooms\/[^/]+$/;
 
 /** @param {{ partnerBadges?: { kind: "tourist" | "airbnb", href: string }[], airbnbHref?: string|null }} props */
 export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
@@ -121,6 +129,8 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
   }, []);
 
   const isHome = pathname === "/";
+  const isRoomDetail = ROOM_DETAIL_PATH.test(pathname);
+  const toolbarNavItems = isRoomDetail ? [{ key: "home", pathname: "/" }] : navItems;
   const activeHash = useActiveNavSection(pathname);
   const onDark = isHome && !scrolled && !menuOpen;
 
@@ -200,7 +210,7 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
       >
         <Box
           component={Link}
-          href={{ pathname: "/", hash: "contact" }}
+          href={isRoomDetail ? "/" : { pathname: "/", hash: "contact" }}
           onClick={close}
           className="arrow-link"
           sx={{
@@ -259,112 +269,157 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+            gridTemplateColumns: isRoomDetail ? "1fr" : { xs: "1fr", sm: "1fr 1fr" },
             gap: { xs: 3, md: 4 },
             gridColumn: { md: 2 },
             gridRow: { md: 1 },
             alignContent: "start",
           }}
         >
-          <Box>
-            <Typography
-              sx={{
-                fontSize: 12,
-                letterSpacing: "0.16em",
-                fontWeight: 600,
-                color: "var(--text-faint)",
-                mb: 1.5,
-              }}
-            >
-              {t("nav.about").toUpperCase()}
-            </Typography>
-            <Stack>
-              {navItems.map((item, index) => {
-                const active = isNavItemActive(item, activeHash, pathname);
-                return (
+          {isRoomDetail ? (
+            <Box>
+              <Typography
+                sx={{
+                  fontSize: 12,
+                  letterSpacing: "0.16em",
+                  fontWeight: 600,
+                  color: "var(--text-faint)",
+                  mb: 1.5,
+                }}
+              >
+                {t("nav.menu").toUpperCase()}
+              </Typography>
+              <Stack>
+                {toolbarNavItems.map((item) => (
                   <Box
                     key={item.key}
                     component={Link}
-                    href={{ pathname: "/", hash: item.hash }}
+                    href={navItemHref(item)}
                     onClick={close}
                     className="arrow-link"
-                    aria-current={active ? "true" : undefined}
                     sx={{
                       display: "flex",
                       alignItems: "center",
                       gap: 1.5,
                       py: 1.35,
                       borderTop: "1px solid var(--border)",
-                      color: active ? "var(--primary)" : "var(--font-color)",
+                      color: "var(--font-color)",
                       fontSize: "1.05rem",
-                      fontWeight: active ? 600 : 500,
+                      fontWeight: 600,
                       "&:hover": { color: "var(--primary)" },
                     }}
                   >
-                    <Box
-                      component="span"
-                      sx={{
-                        color: active ? "var(--primary)" : "var(--text-faint)",
-                        fontSize: 13,
-                        width: 22,
-                      }}
-                    >
-                      {String(index + 1).padStart(2, "0")}
-                    </Box>
                     <Box component="span" sx={{ flexGrow: 1 }}>
                       {t(`nav.${item.key}`)}
                     </Box>
                     <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
                   </Box>
-                );
-              })}
-            </Stack>
-          </Box>
+                ))}
+              </Stack>
+            </Box>
+          ) : (
+            <>
+              <Box>
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    letterSpacing: "0.16em",
+                    fontWeight: 600,
+                    color: "var(--text-faint)",
+                    mb: 1.5,
+                  }}
+                >
+                  {t("nav.about").toUpperCase()}
+                </Typography>
+                <Stack>
+                  {navItems.map((item, index) => {
+                    const active = isNavItemActive(item, activeHash, pathname);
+                    return (
+                      <Box
+                        key={item.key}
+                        component={Link}
+                        href={navItemHref(item)}
+                        onClick={close}
+                        className="arrow-link"
+                        aria-current={active ? "true" : undefined}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1.5,
+                          py: 1.35,
+                          borderTop: "1px solid var(--border)",
+                          color: active ? "var(--primary)" : "var(--font-color)",
+                          fontSize: "1.05rem",
+                          fontWeight: active ? 600 : 500,
+                          "&:hover": { color: "var(--primary)" },
+                        }}
+                      >
+                        <Box
+                          component="span"
+                          sx={{
+                            color: active ? "var(--primary)" : "var(--text-faint)",
+                            fontSize: 13,
+                            width: 22,
+                          }}
+                        >
+                          {String(index + 1).padStart(2, "0")}
+                        </Box>
+                        <Box component="span" sx={{ flexGrow: 1 }}>
+                          {t(`nav.${item.key}`)}
+                        </Box>
+                        <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
+                      </Box>
+                    );
+                  })}
+                </Stack>
+              </Box>
 
-          <Box>
-            <Typography
-              sx={{
-                fontSize: 12,
-                letterSpacing: "0.16em",
-                fontWeight: 600,
-                color: "var(--text-faint)",
-                mb: 1.5,
-              }}
-            >
-              {t("nav.around").toUpperCase()}
-            </Typography>
-            <Stack>
-              {aroundItems.map((item) => {
-                const active = isNavItemActive(item, activeHash, pathname);
-                return (
-                  <Box
-                    key={item.key}
-                    component={Link}
-                    href={item.pathname ?? { pathname: "/", hash: item.hash }}
-                    onClick={close}
-                    className="arrow-link"
-                    aria-current={active ? "true" : undefined}
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1.5,
-                      py: 1.35,
-                      borderTop: "1px solid var(--border)",
-                      color: active ? "var(--primary)" : "var(--font-color)",
-                      fontSize: "1.05rem",
-                      fontWeight: active ? 600 : 500,
-                      "&:hover": { color: "var(--primary)" },
-                    }}
-                  >
-                    <Box component="span" sx={{ flexGrow: 1 }}>
-                      {t(`nav.${item.key}`)}
-                    </Box>
-                    <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
-                  </Box>
-                );
-              })}
-            </Stack>
-          </Box>
+              <Box>
+                <Typography
+                  sx={{
+                    fontSize: 12,
+                    letterSpacing: "0.16em",
+                    fontWeight: 600,
+                    color: "var(--text-faint)",
+                    mb: 1.5,
+                  }}
+                >
+                  {t("nav.around").toUpperCase()}
+                </Typography>
+                <Stack>
+                  {aroundItems.map((item) => {
+                    const active = isNavItemActive(item, activeHash, pathname);
+                    return (
+                      <Box
+                        key={item.key}
+                        component={Link}
+                        href={navItemHref(item)}
+                        onClick={close}
+                        className="arrow-link"
+                        aria-current={active ? "true" : undefined}
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 1.5,
+                          py: 1.35,
+                          borderTop: "1px solid var(--border)",
+                          color: active ? "var(--primary)" : "var(--font-color)",
+                          fontSize: "1.05rem",
+                          fontWeight: active ? 600 : 500,
+                          "&:hover": { color: "var(--primary)" },
+                        }}
+                      >
+                        <Box component="span" sx={{ flexGrow: 1 }}>
+                          {t(`nav.${item.key}`)}
+                        </Box>
+                        <ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />
+                      </Box>
+                    );
+                  })}
+                </Stack>
+              </Box>
+            </>
+          )}
         </Box>
 
         <Box
@@ -591,13 +646,13 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
             spacing={0.25}
             sx={{ display: { xs: "none", lg: "flex" }, flexGrow: 1, alignItems: "center" }}
           >
-            {navItems.map((item) => {
+            {toolbarNavItems.map((item) => {
               const active = isNavItemActive(item, activeHash, pathname);
               return (
                 <Box
                   key={item.key}
                   component={Link}
-                  href={{ pathname: "/", hash: item.hash }}
+                  href={navItemHref(item)}
                   className={active ? "nav-link is-active" : "nav-link"}
                   onClick={close}
                   aria-current={active ? "true" : undefined}

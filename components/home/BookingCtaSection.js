@@ -13,6 +13,7 @@ import Reveal from "@/components/ui/Reveal";
 import { airbnbListingHref } from "@/lib/airbnb";
 import { SITE } from "@/lib/site";
 import { resolveWhatsAppContacts } from "@/lib/whatsappContacts";
+import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
 import { cardRadius } from "@/components/ui/GlassCard";
 
 const CREAM = "#f3ede2";
@@ -124,6 +125,10 @@ export default function BookingCtaSection({ location = null, receptionHoursLine 
                 </Button>
               </Stack>
             </Box>
+          </Reveal>
+
+          <Reveal>
+            <MulticaixaComingSoon />
           </Reveal>
 
           <Reveal>

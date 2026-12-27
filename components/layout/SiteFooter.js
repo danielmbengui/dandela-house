@@ -21,7 +21,6 @@ const exploreLinks = [
   { key: "gallery", hash: "gallery" },
   { key: "contact", hash: "contact" },
   { key: "faq", hash: "faq" },
-  { key: "touristCom", pathname: "/tourist-com" },
 ];
 
 const columnTitleSx = {
