@@ -34,6 +34,15 @@ import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
 import { formatRoomPrice } from "@/lib/format";
 
+const EQUIPMENT_GRID_SX = {
+  listStyle: "none",
+  m: 0,
+  p: 0,
+  display: "grid",
+  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+  gap: 1.25,
+};
+
 const ICONS = {
   bed: BedOutlinedIcon,
   kitchenette: KitchenOutlinedIcon,
@@ -47,6 +56,59 @@ const ICONS = {
   oven: KitchenOutlinedIcon,
   window: WindowOutlinedIcon,
 };
+
+function EquipmentFeatureCard({ featureKey, label, highlightBalcony, component = "li" }) {
+  const Icon = ICONS[featureKey] ?? BedOutlinedIcon;
+  return (
+    <GlassCard
+      component={component}
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1.25,
+        p: 1.25,
+        minWidth: 0,
+        borderRadius: "16px",
+        ...(highlightBalcony
+          ? {
+              borderColor: "color-mix(in srgb, var(--secondary) 45%, var(--border))",
+              bgcolor: "color-mix(in srgb, var(--secondary) 12%, var(--surface))",
+              boxShadow: "0 12px 32px -18px var(--secondary-glow)",
+            }
+          : {}),
+        "&:hover": {
+          transform: "translateY(-2px)",
+          borderColor: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
+        },
+        "&:hover .equipment-icon": {
+          bgcolor: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
+          color: highlightBalcony ? "var(--secondary-contrast)" : "#fff",
+        },
+      }}
+    >
+      <Box
+        className="equipment-icon"
+        aria-hidden
+        sx={{
+          width: 38,
+          height: 38,
+          flexShrink: 0,
+          borderRadius: "11px",
+          display: "grid",
+          placeItems: "center",
+          bgcolor: highlightBalcony ? "var(--secondary-glow)" : "var(--primary-glow)",
+          color: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
+          transition: "background-color 300ms ease, color 300ms ease",
+        }}
+      >
+        <Icon sx={{ fontSize: 20 }} />
+      </Box>
+      <Typography sx={{ fontSize: 14, fontWeight: 500, lineHeight: 1.3, minWidth: 0, overflowWrap: "anywhere" }}>
+        {label}
+      </Typography>
+    </GlassCard>
+  );
+}
 
 function isAbsoluteUrl(src) {
   return /^https?:\/\//i.test(String(src ?? ""));
@@ -283,72 +345,66 @@ export default function RoomDetailPage({
                 <Typography variant="h2" sx={{ fontSize: "1.35rem", mb: 2 }}>
                   {t("equipmentTitle")}
                 </Typography>
-                <Box
-                  component="ul"
-                  sx={{
-                    listStyle: "none",
-                    m: 0,
-                    p: 0,
-                    display: "grid",
-                    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-                    gap: 1.25,
-                  }}
-                >
-                  {room.equipmentKeys.map((key) => {
-                    const Icon = ICONS[key] ?? BedOutlinedIcon;
-                    const highlightBalcony = key === "balcony" && room.hasBalcony;
-                    return (
-                      <GlassCard
-                        key={key}
-                        component="li"
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1.25,
-                          p: 1.25,
-                          minWidth: 0,
-                          borderRadius: "16px",
-                          ...(highlightBalcony
-                            ? {
-                                borderColor: "color-mix(in srgb, var(--secondary) 45%, var(--border))",
-                                bgcolor: "color-mix(in srgb, var(--secondary) 12%, var(--surface))",
-                                boxShadow: "0 12px 32px -18px var(--secondary-glow)",
-                              }
-                            : {}),
-                          "&:hover": {
-                            transform: "translateY(-2px)",
-                            borderColor: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
-                          },
-                          "&:hover .equipment-icon": {
-                            bgcolor: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
-                            color: highlightBalcony ? "var(--secondary-contrast)" : "#fff",
-                          },
-                        }}
-                      >
-                        <Box
-                          className="equipment-icon"
-                          aria-hidden
-                          sx={{
-                            width: 38,
-                            height: 38,
-                            flexShrink: 0,
-                            borderRadius: "11px",
-                            display: "grid",
-                            placeItems: "center",
-                            bgcolor: highlightBalcony ? "var(--secondary-glow)" : "var(--primary-glow)",
-                            color: highlightBalcony ? "var(--secondary-deep)" : "var(--primary)",
-                            transition: "background-color 300ms ease, color 300ms ease",
-                          }}
-                        >
-                          <Icon sx={{ fontSize: 20 }} />
+                {room.equipmentCategories?.length > 0 ? (
+                  <Stack spacing={2.5}>
+                    {room.equipmentCategories.map((group) => {
+                      const groupKey =
+                        group.uid_equipments_category ?? group.category_code ?? "other";
+                      const groupLabel =
+                        group.category_name
+                        || group.category_code
+                        || t("equipmentCategoryOther");
+                      return (
+                        <Box key={groupKey}>
+                          <Typography
+                            component="h3"
+                            variant="subtitle2"
+                            sx={{
+                              mb: 1.25,
+                              fontWeight: 700,
+                              letterSpacing: "0.04em",
+                              color: "var(--text-muted)",
+                              textTransform: "uppercase",
+                              fontSize: 12,
+                            }}
+                          >
+                            {groupLabel}
+                          </Typography>
+                          <Box component="ul" sx={EQUIPMENT_GRID_SX}>
+                            {group.items.map((item) => {
+                              const featureKey = item.featureKey ?? "bed";
+                              const highlightBalcony =
+                                featureKey === "balcony" && room.hasBalcony;
+                              const qty = item.number > 1 ? ` ×${item.number}` : "";
+                              const label =
+                                (item.name || tRooms(`features.${featureKey}`, { defaultValue: featureKey }))
+                                + qty;
+                              return (
+                                <EquipmentFeatureCard
+                                  key={item.uid || `${item.code}-${item.uid_equipment}`}
+                                  featureKey={featureKey}
+                                  label={label}
+                                  highlightBalcony={highlightBalcony}
+                                />
+                              );
+                            })}
+                          </Box>
                         </Box>
-                        <Typography sx={{ fontSize: 14, fontWeight: 500, lineHeight: 1.3, minWidth: 0, overflowWrap: "anywhere" }}>
-                          {tRooms(`features.${key}`, { defaultValue: key })}
-                        </Typography>
-                      </GlassCard>
-                    );
-                  })}
-                </Box>
+                      );
+                    })}
+                  </Stack>
+                ) : (
+                  <Box component="ul" sx={EQUIPMENT_GRID_SX}>
+                    {room.equipmentKeys.map((key) => (
+                      <EquipmentFeatureCard
+                        key={key}
+                        featureKey={key}
+                        label={tRooms(`features.${key}`, { defaultValue: key })}
+                        highlightBalcony={key === "balcony" && room.hasBalcony}
+                      />
+                    ))}
+                  </Box>
+                )}
               </Box>
 
               {!room.comingSoon ? (
