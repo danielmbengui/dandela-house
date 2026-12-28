@@ -38,6 +38,7 @@ import {
 } from "@/lib/roomEquipments";
 import EquipmentIcon from "@/components/rooms/EquipmentIcon";
 import RoomEntityRulesSection from "@/components/rooms/RoomEntityRulesSection";
+import { useRoomDetailLive } from "@/lib/hooks/useRoomDetailLive";
 
 const EQUIPMENT_LIST_SX = {
   listStyle: "none",
@@ -220,19 +221,31 @@ function capacityLine(room, t) {
  * }} props
  */
 export default function RoomDetailPage({
-  room,
-  stayBlocks = [],
+  room: initialRoom,
+  stayBlocks: initialStayBlocks = [],
   airbnbHref = null,
   homeRooms = [],
   floorPlanCommons = [],
   floorPlanServices = [],
   floorPlan = null,
-  entityRules = [],
+  entityRules: initialEntityRules = [],
 }) {
+  const roomUid = String(initialRoom?.id ?? "").trim();
+  const { data: liveDetail } = useRoomDetailLive(roomUid, {
+    room: initialRoom,
+    stayBlocks: initialStayBlocks,
+    entityRules: initialEntityRules,
+  });
+  const room = liveDetail.room;
+  const stayBlocks = liveDetail.stayBlocks;
+  const entityRules = liveDetail.entityRules;
+
   const [photosExpanded, setPhotosExpanded] = useState(false);
   const t = useTranslations("roomDetail");
   const tRooms = useTranslations("home.rooms");
   const tBooking = useTranslations("home.booking");
+  const tEquipCodes = useTranslations("roomDetail.equipment.codes");
+  const tEquipCategories = useTranslations("roomDetail.equipment.categories");
 
   const photoItems =
     room.photoItems?.length > 0
@@ -297,10 +310,30 @@ export default function RoomDetailPage({
       .filter((entry) => entry.items.length > 0);
   }, [room.equipmentCategories, featuredEquipmentKeys, showCatalogEquipment]);
 
+  const normalizeEquipCode = (raw) =>
+    String(raw ?? "")
+      .trim()
+      .toLowerCase()
+      .replace(/_/g, "-");
+
+  const equipmentCategoryLabel = (group) => {
+    const code = normalizeEquipCode(group.category_code);
+    if (code && tEquipCategories.has(code)) return tEquipCategories(code);
+    return group.category_name || group.category_code || t("equipmentCategoryOther");
+  };
+
   const equipmentItemLabel = (item) => {
-    const featureKey = item.featureKey ?? "bed";
-    const base =
-      item.name || tRooms(`features.${featureKey}`, { defaultValue: featureKey });
+    const code = normalizeEquipCode(item.code);
+    let base;
+    if (code && tEquipCodes.has(code)) {
+      base = tEquipCodes(code);
+    } else {
+      const featureKey = item.featureKey ?? "bed";
+      base =
+        tRooms(`features.${featureKey}`, { defaultValue: featureKey })
+        || item.name
+        || featureKey;
+    }
     const qty = Math.max(1, Number(item.quantity) || 1);
     return qty > 1 ? `${base} (${qty})` : base;
   };
@@ -538,10 +571,7 @@ export default function RoomDetailPage({
                         group.uid_equipments_category
                         ?? group.category_code
                         ?? `other-${groupIndex}`;
-                      const groupLabel =
-                        group.category_name
-                        || group.category_code
-                        || t("equipmentCategoryOther");
+                      const groupLabel = equipmentCategoryLabel(group);
                       const panelId = `equipment-panel-${groupKey}`;
                       const headerId = `equipment-header-${groupKey}`;
 

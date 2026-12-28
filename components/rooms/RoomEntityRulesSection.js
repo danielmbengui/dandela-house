@@ -22,6 +22,10 @@ const CODE_TO_ICON = {
   visitors: "mdi:account-group-outline",
   noise: "mdi:volume-off",
   food: "mdi:food-off",
+  "authorized-animals": "mdi:paw",
+  "can-smoke": "mdi:smoking",
+  stole: "mdi:hand-back-left-off",
+  insults: "mdi:comment-alert-outline",
 };
 
 function ruleIconForCode(code) {

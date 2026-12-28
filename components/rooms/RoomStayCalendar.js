@@ -42,31 +42,6 @@ export default function RoomStayCalendar({ roomUid = null, stays: initialStays =
     setStays(initialStays);
   }, [initialStays]);
 
-  useEffect(() => {
-    const uid = String(roomUid ?? "").trim();
-    if (!uid) return;
-
-    const year = new Date().getFullYear();
-    const from = `${year}-01-01`;
-    const to = `${year + 2}-12-31`;
-    const url = `/api/rooms/${encodeURIComponent(uid)}/availability?from=${from}&to=${to}`;
-
-    let cancelled = false;
-    fetch(url, { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (cancelled || !data) return;
-        const rows = data?.stays ?? data?.data?.stays;
-        if (Array.isArray(rows)) {
-          setStays(rows);
-        }
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, [roomUid]);
   const t = useTranslations("roomDetail.calendar");
   const locale = useLocale();
   const theme = useTheme();
