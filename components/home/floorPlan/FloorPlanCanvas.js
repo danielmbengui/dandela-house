@@ -12,6 +12,10 @@ import {
 import { easing } from "maath";
 import * as THREE from "three";
 import {
+  floorAreaFillColor,
+  floorAreaFontColor,
+} from "@/components/home/floorPlan/palette";
+import {
   HEIGHTS,
   SLAB_THICKNESS,
   TILE,
@@ -143,7 +147,19 @@ function AreaLabel({ floor, area, y, title, subtitle, color, subColor, haloColor
   );
 }
 
-function Area({ floor, area, palette, presence, floorActive, highlighted, onPath, text, onSelect, onHover }) {
+function Area({
+  floor,
+  area,
+  palette,
+  mode,
+  presence,
+  floorActive,
+  highlighted,
+  onPath,
+  text,
+  onSelect,
+  onHover,
+}) {
   const lift = useRef(null);
   const material = useRef(null);
   const gl = useThree((state) => state.gl);
@@ -151,7 +167,7 @@ function Area({ floor, area, palette, presence, floorActive, highlighted, onPath
   useEffect(() => () => geometry.dispose(), [geometry]);
 
   const height = HEIGHTS[area.tone] ?? HEIGHTS.common;
-  const baseColor = area.fillColor || (palette.tones[area.tone] ?? palette.tones.common);
+  const baseColor = floorAreaFillColor(area, palette, mode);
   const interactive = floorActive && Boolean(onSelect);
   const isStairs = area.kind === "stairs";
   /** Volume hors maison (cours, limite du plan) : discret, sans mise en avant rouge. */
@@ -160,6 +176,13 @@ function Area({ floor, area, palette, presence, floorActive, highlighted, onPath
   // Étage du dessous : relief neutre, seul l'escalier garde sa couleur pour montrer la liaison.
   const tint = emphasize ? palette.active : floorActive || isStairs ? baseColor : palette.slab;
   const volumeOpacity = isExterior && floorActive ? 0.46 : 1;
+
+  useEffect(() => {
+    if (!material.current) return;
+    material.current.color.set(tint);
+    material.current.emissive.set(isStairs ? baseColor : "#000000");
+    material.current.emissiveIntensity = isStairs ? palette.stairsGlow : 0;
+  }, [tint, baseColor, isStairs, palette.stairsGlow]);
 
   useFrame((_, delta) => {
     if (!lift.current || !material.current) return;
@@ -175,20 +198,25 @@ function Area({ floor, area, palette, presence, floorActive, highlighted, onPath
     material.current.opacity = transparent ? basePresence : 1;
   });
 
-  const labelColor = emphasize
-    ? palette.textOnActive
-    : isExterior
-      ? palette.exteriorText
-      : isStairs
-        ? palette.stairsText
-        : palette.text;
-  const labelSubColor = emphasize
-    ? palette.textOnActive
-    : isExterior
-      ? palette.exteriorTextMuted
-      : isStairs
-        ? palette.stairsTextMuted
-        : palette.textMuted;
+  const customFont = floorAreaFontColor(area, mode);
+  const labelColor =
+    customFont ||
+    (emphasize
+      ? palette.textOnActive
+      : isExterior
+        ? palette.exteriorText
+        : isStairs
+          ? palette.stairsText
+          : palette.text);
+  const labelSubColor =
+    customFont ||
+    (emphasize
+      ? palette.textOnActive
+      : isExterior
+        ? palette.exteriorTextMuted
+        : isStairs
+          ? palette.stairsTextMuted
+          : palette.textMuted);
 
   return (
     <group ref={lift}>
@@ -254,6 +282,10 @@ function Slab({ floor, loop, palette, presence, offset, onSelectFloor }) {
   const gl = useThree((state) => state.gl);
   const geometry = useMemo(() => buildSlabGeometry(floor, loop), [floor, loop]);
   useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useEffect(() => {
+    if (material.current) material.current.color.set(palette.slab);
+  }, [palette.slab]);
 
   useFrame(() => applyPresence(material.current, presence.current));
 
@@ -487,6 +519,7 @@ function Floor({
   shiftX,
   shiftZ,
   palette,
+  mode,
   highlightKey,
   animate,
   placesInteractive = true,
@@ -545,6 +578,7 @@ function Floor({
             floor={floor}
             area={area}
             palette={palette}
+            mode={mode}
             presence={presence}
             floorActive={active}
             highlighted={active && highlightKey === area.key}
@@ -601,12 +635,25 @@ function Scene({
   onHover,
 }) {
   const ground = useRef(null);
+  const groundShadow = useRef(null);
   const activeIndex = Math.max(0, floors.findIndex((floor) => floor.level === activeLevel));
   const active = floors[activeIndex];
   const extent = Math.max(...floors.map((floor) => Math.max(floor.cols, floor.rows))) * TILE;
   const groundY = -activeIndex * GAP_BELOW - SLAB_THICKNESS - 0.03;
   const light = palette.lightScale;
   const gl = useThree((state) => state.gl);
+  const scene = useThree((state) => state.scene);
+
+  useEffect(() => {
+    scene.background = new THREE.Color(palette.background);
+  }, [scene, palette.background]);
+
+  useEffect(() => {
+    const mat = groundShadow.current;
+    if (!mat) return;
+    mat.opacity = palette.groundShadow;
+    mat.color.set(palette.shadow);
+  }, [palette.groundShadow, palette.shadow]);
 
   // Au changement d'étage, la zone survolée perd ses gestionnaires avant d'avoir pu rendre le curseur.
   useEffect(() => {
@@ -619,7 +666,6 @@ function Scene({
 
   return (
     <>
-      <color attach="background" args={[palette.background]} />
       <CameraRig halfWidth={(active.cols * TILE) / 2 + 0.1} halfDepth={(active.rows * TILE) / 2 + 0.1} />
 
       <hemisphereLight args={[palette.ambientSky, palette.ambientGround, 1.45 * light]} />
@@ -684,6 +730,7 @@ function Scene({
             shiftX={((floor.cols - active.cols) / 2) * TILE}
             shiftZ={((floor.rows - active.rows) / 2) * TILE}
             palette={palette}
+            mode={mode}
             highlightKey={highlightKey}
             animate={animate}
             placesInteractive={placesInteractive}
@@ -695,7 +742,12 @@ function Scene({
         {/* Sol invisible : il ne montre que l'ombre portée de la maquette. */}
         <mesh ref={ground} position={[0, groundY, 0]} rotation-x={-Math.PI / 2} receiveShadow>
           <planeGeometry args={[extent * 5, extent * 5]} />
-          <shadowMaterial transparent opacity={palette.groundShadow} color={palette.shadow} />
+          <shadowMaterial
+            ref={groundShadow}
+            transparent
+            opacity={palette.groundShadow}
+            color={palette.shadow}
+          />
         </mesh>
       </PresentationControls>
     </>

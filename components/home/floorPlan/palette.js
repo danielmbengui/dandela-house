@@ -76,3 +76,31 @@ export const FLOOR_PALETTES = {
 
 /** Ordre d'affichage de la légende. */
 export const LEGEND_TONES = ["room", "common", "outdoor", "exterior", "service", "corridor", "stairs"];
+
+/**
+ * Fond d'une zone sur la maquette.
+ * Priorité : `color` / `color_override` (clair) ou `color_dark` / `color_override_dark` (sombre),
+ * puis la teinte `palette.tones` selon le type de zone (réception, sécurité, cuisine…).
+ *
+ * @param {{ tone?: string, fillColor?: string | null, fillColorDark?: string | null }} area
+ * @param {typeof FLOOR_PALETTES.light} palette
+ * @param {"light" | "dark"} mode
+ */
+export function floorAreaFontColor(area, mode) {
+  const custom =
+    mode === "dark"
+      ? String(area?.fontColorDark ?? "").trim()
+      : String(area?.fontColor ?? "").trim();
+  return custom || null;
+}
+
+export function floorAreaFillColor(area, palette, mode) {
+  const tone = area?.tone ?? "common";
+  const fromTheme = palette.tones[tone] ?? palette.tones.common;
+  const custom =
+    mode === "dark"
+      ? String(area?.fillColorDark ?? "").trim()
+      : String(area?.fillColor ?? "").trim();
+  if (custom) return custom;
+  return fromTheme;
+}
