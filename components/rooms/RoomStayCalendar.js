@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Stack, Typography, useMediaQuery } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useLocale, useTranslations } from "next-intl";
@@ -30,9 +30,43 @@ function LegendItem({ color, label }) {
 }
 
 /**
- * @param {{ stays?: import("@/lib/roomStayUtils").RoomStayBlock[] }} props
+ * @param {{
+ *   roomUid?: string|null,
+ *   stays?: import("@/lib/roomStayUtils").RoomStayBlock[],
+ * }} props
  */
-export default function RoomStayCalendar({ stays = [] }) {
+export default function RoomStayCalendar({ roomUid = null, stays: initialStays = [] }) {
+  const [stays, setStays] = useState(initialStays);
+
+  useEffect(() => {
+    setStays(initialStays);
+  }, [initialStays]);
+
+  useEffect(() => {
+    const uid = String(roomUid ?? "").trim();
+    if (!uid) return;
+
+    const year = new Date().getFullYear();
+    const from = `${year}-01-01`;
+    const to = `${year + 2}-12-31`;
+    const url = `/api/rooms/${encodeURIComponent(uid)}/availability?from=${from}&to=${to}`;
+
+    let cancelled = false;
+    fetch(url, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const rows = data?.stays ?? data?.data?.stays;
+        if (Array.isArray(rows)) {
+          setStays(rows);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [roomUid]);
   const t = useTranslations("roomDetail.calendar");
   const locale = useLocale();
   const theme = useTheme();

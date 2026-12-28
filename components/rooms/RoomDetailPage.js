@@ -32,8 +32,12 @@ import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
 import { formatRoomPrice } from "@/lib/format";
 import { roomDetailHref } from "@/lib/rooms";
-import { isEquipmentFeatured } from "@/lib/roomEquipments";
+import {
+  featuredEquipmentFromCategories,
+  isEquipmentFeatured,
+} from "@/lib/roomEquipments";
 import EquipmentIcon from "@/components/rooms/EquipmentIcon";
+import RoomEntityRulesSection from "@/components/rooms/RoomEntityRulesSection";
 
 const EQUIPMENT_LIST_SX = {
   listStyle: "none",
@@ -212,6 +216,7 @@ function capacityLine(room, t) {
  *   floorPlanCommons?: object[],
  *   floorPlanServices?: object[],
  *   floorPlan?: { floors?: object[] } | null,
+ *   entityRules?: { uid: string, code: string, name: string, type: "permit"|"denied" }[],
  * }} props
  */
 export default function RoomDetailPage({
@@ -222,6 +227,7 @@ export default function RoomDetailPage({
   floorPlanCommons = [],
   floorPlanServices = [],
   floorPlan = null,
+  entityRules = [],
 }) {
   const [photosExpanded, setPhotosExpanded] = useState(false);
   const t = useTranslations("roomDetail");
@@ -263,19 +269,7 @@ export default function RoomDetailPage({
 
   const featuredEquipmentItems = useMemo(() => {
     if (!showCatalogEquipment) return [];
-    const seen = new Set();
-    /** @type {typeof room.equipmentCategories[0]["items"]} */
-    const list = [];
-    for (const group of room.equipmentCategories ?? []) {
-      for (const item of group.items ?? []) {
-        if (!isEquipmentFeatured(item)) continue;
-        const key = String(item.uid_equipment || item.code || item.name || "").trim();
-        if (!key || seen.has(key)) continue;
-        seen.add(key);
-        list.push(item);
-      }
-    }
-    return list;
+    return featuredEquipmentFromCategories(room.equipmentCategories ?? []);
   }, [room.equipmentCategories, showCatalogEquipment]);
 
   const featuredEquipmentKeys = useMemo(
@@ -552,7 +546,7 @@ export default function RoomDetailPage({
                       const headerId = `equipment-header-${groupKey}`;
 
                       return (
-                        <Accordion key={groupKey} defaultExpanded disableGutters elevation={0} sx={equipmentAccordionSx}>
+                        <Accordion key={groupKey} disableGutters elevation={0} sx={equipmentAccordionSx}>
                           <AccordionSummary
                             expandIcon={<ExpandMoreIcon sx={{ color: "var(--text-muted)" }} />}
                             aria-controls={panelId}
@@ -607,6 +601,8 @@ export default function RoomDetailPage({
                 )}
               </Box>
 
+              <RoomEntityRulesSection rules={entityRules} />
+
               {!room.comingSoon ? (
                 <Stack spacing={2} sx={{ width: "100%" }}>
                   <MulticaixaComingSoon variant="compact" />
@@ -652,7 +648,7 @@ export default function RoomDetailPage({
 
         {!room.comingSoon ? (
           <Box sx={{ mt: { xs: 5, md: 7 } }}>
-            <RoomStayCalendar stays={stayBlocks} />
+            <RoomStayCalendar roomUid={room.id} stays={stayBlocks} />
           </Box>
         ) : null}
 

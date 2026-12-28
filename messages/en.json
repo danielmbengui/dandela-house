@@ -442,6 +442,24 @@
     "equipmentEmpty": "No information available at the moment.",
     "equipmentFeaturedTitle": "Highlights",
     "equipmentCategoryOther": "Other",
+    "houseRules": {
+      "title": "House rules",
+      "permit": "Allowed",
+      "denied": "Not allowed",
+      "codes": {
+        "smoke": "Smoking",
+        "smoking": "Smoking",
+        "drink": "Drinking",
+        "drinks": "Alcoholic drinks",
+        "alcohol": "Alcohol",
+        "party": "Parties",
+        "pets": "Pets",
+        "visitors": "Visitors",
+        "noise": "Noise",
+        "food": "Food in the room"
+      },
+      "notes": {}
+    },
     "prevRoom": "Previous",
     "nextRoom": "Next",
     "prevRoomAria": "Previous room",

@@ -442,6 +442,24 @@
     "equipmentEmpty": "Aucune donnée disponible pour le moment.",
     "equipmentFeaturedTitle": "En vedette",
     "equipmentCategoryOther": "Autres",
+    "houseRules": {
+      "title": "Règlement intérieur",
+      "permit": "Autorisé",
+      "denied": "Interdit",
+      "codes": {
+        "smoke": "Fumer",
+        "smoking": "Fumer",
+        "drink": "Boire",
+        "drinks": "Boissons alcoolisées",
+        "alcohol": "Alcool",
+        "party": "Fêtes",
+        "pets": "Animaux",
+        "visitors": "Visites",
+        "noise": "Bruit",
+        "food": "Repas dans la chambre"
+      },
+      "notes": {}
+    },
     "prevRoom": "Précédent",
     "nextRoom": "Suivant",
     "prevRoomAria": "Chambre précédente",

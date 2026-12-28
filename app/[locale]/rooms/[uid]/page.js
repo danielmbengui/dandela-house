@@ -3,6 +3,8 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import RoomDetailPage from "@/components/rooms/RoomDetailPage";
 import { fetchEntityLocation } from "@/lib/api/location";
+import { fetchEntityRulesForRoom } from "@/lib/api/entityRules";
+import { houseEntityUid } from "@/lib/api/config";
 import { fetchRoomStayBlocks } from "@/lib/api/roomAvailability";
 import { fetchHouseFloorPlan } from "@/lib/api/floorPlan";
 import {
@@ -12,6 +14,9 @@ import {
   fetchRoomByUid,
 } from "@/lib/api/rooms";
 import { routing } from "@/i18n/routing";
+
+/** Disponibilité / réservations : toujours relire l’API (pas de calendrier figé au build). */
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const rooms = await fetchHomeRooms();
@@ -51,12 +56,14 @@ export default async function Page({ params }) {
     notFound();
   }
 
+  const roomUid = String(room.id ?? room.uid ?? uid).trim();
   const year = new Date().getFullYear();
   const stayRange = { from: `${year}-01-01`, to: `${year + 2}-12-31` };
 
-  const [stayBlocks, entityLocation, homeRooms, floorPlanCommons, floorPlanServices, floorPlan] =
+  const [stayBlocks, entityRules, entityLocation, homeRooms, floorPlanCommons, floorPlanServices, floorPlan] =
     await Promise.all([
-      fetchRoomStayBlocks(uid, stayRange).catch(() => []),
+      fetchRoomStayBlocks(roomUid, stayRange).catch(() => []),
+      fetchEntityRulesForRoom(roomUid, room.uidParent ?? houseEntityUid()).catch(() => []),
       fetchEntityLocation(locale),
       fetchHomeRooms(),
       fetchHouseCommonPlaces(),
@@ -68,6 +75,7 @@ export default async function Page({ params }) {
     <RoomDetailPage
       room={room}
       stayBlocks={stayBlocks}
+      entityRules={entityRules}
       airbnbHref={entityLocation?.airbnbHref ?? null}
       homeRooms={homeRooms}
       floorPlanCommons={floorPlanCommons}
