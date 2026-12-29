@@ -19,7 +19,10 @@ export default function QuickBooking({ sx, rooms: roomsProp, airbnbHref = null }
       rooms={rooms}
       roomId="any"
       airbnbHref={airbnbHref}
-      sx={sx}
+      sx={{
+        boxShadow: "0 28px 80px -36px rgba(0,0,0,0.45)",
+        ...sx,
+      }}
     />
   );
 }

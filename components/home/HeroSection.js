@@ -201,9 +201,9 @@ export default function HeroSection({
       />
       <Box className="grain" sx={{ position: "absolute", inset: 0, zIndex: -1 }} />
 
-      <Container maxWidth="lg" sx={{ position: "relative" }}>
+      <Container maxWidth="lg" sx={{ position: "relative", zIndex: 1 }}>
         <Grid container spacing={{ xs: 4, md: 6 }} sx={{ alignItems: "center" }}>
-          <Grid size={{ xs: 12, md: 7 }}>
+          <Grid size={{ xs: 12, md: 7 }} sx={{ order: { xs: 1, md: 1 } }}>
             <motion.div variants={container} initial={reduce ? false : "hidden"} animate="show">
               <motion.div variants={item}>
                 <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", mb: 3 }}>
@@ -350,7 +350,7 @@ export default function HeroSection({
             </motion.div>
           </Grid>
 
-          <Grid size={{ xs: 12, md: 5 }}>
+          <Grid size={{ xs: 12, md: 5 }} sx={{ order: { xs: 3, md: 2 } }}>
             <motion.div
               initial={reduce ? false : { opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
@@ -359,62 +359,77 @@ export default function HeroSection({
               <HeroPromo label={t("sceneLabel")} unmuteLabel={tVideo("unmute")} muteLabel={tVideo("mute")} />
             </motion.div>
           </Grid>
-        </Grid>
 
-        {/* Statistiques */}
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.8 }}
-        >
+          {/* Réservation express — après le texte sur mobile, pleine largeur sous les deux colonnes sur desktop */}
           <Grid
-            container
-            spacing={0}
+            size={12}
             sx={{
-              mt: { xs: 6, md: 8 },
-              borderTop: "1px solid rgba(243,237,226,0.18)",
+              order: { xs: 2, md: 4 },
+              mt: { xs: 1, md: 3 },
             }}
           >
-            {stats.map((s, i) => (
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, ease: EASE, delay: 0.55 }}
+            >
+              <QuickBooking rooms={bookingRooms ?? undefined} airbnbHref={airbnbHref} />
+            </motion.div>
+          </Grid>
+
+          {/* Statistiques */}
+          <Grid size={12} sx={{ order: { xs: 4, md: 3 } }}>
+            <motion.div
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, ease: EASE, delay: 0.8 }}
+            >
               <Grid
-                key={s.label}
-                size={{ xs: 6, md: 3 }}
+                container
+                spacing={0}
                 sx={{
-                  py: 2.5,
-                  pr: 2,
-                  borderLeft: i === 0 ? "none" : { xs: i % 2 ? "1px solid rgba(243,237,226,0.18)" : "none", md: "1px solid rgba(243,237,226,0.18)" },
-                  pl: i === 0 ? 0 : { xs: i % 2 ? 2 : 0, md: 3 },
+                  mt: { xs: 4, md: 5 },
+                  borderTop: "1px solid rgba(243,237,226,0.18)",
                 }}
               >
-                <Typography
-                  className="font-serif"
-                  sx={{ fontSize: { xs: "2rem", md: "2.6rem" }, lineHeight: 1, color: "var(--gold-soft)" }}
-                >
-                  {s.value}
-                </Typography>
-                <Typography variant="body2" sx={{ color: CREAM_MUTED, mt: 0.5 }}>
-                  {s.label}
-                </Typography>
+                {stats.map((s, i) => (
+                  <Grid
+                    key={s.label}
+                    size={{ xs: 6, md: 3 }}
+                    sx={{
+                      py: 2.5,
+                      pr: 2,
+                      borderLeft: i === 0 ? "none" : { xs: i % 2 ? "1px solid rgba(243,237,226,0.18)" : "none", md: "1px solid rgba(243,237,226,0.18)" },
+                      pl: i === 0 ? 0 : { xs: i % 2 ? 2 : 0, md: 3 },
+                    }}
+                  >
+                    <Typography
+                      className="font-serif"
+                      sx={{ fontSize: { xs: "2rem", md: "2.6rem" }, lineHeight: 1, color: "var(--gold-soft)" }}
+                    >
+                      {s.value}
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: CREAM_MUTED, mt: 0.5 }}>
+                      {s.label}
+                    </Typography>
+                  </Grid>
+                ))}
               </Grid>
-            ))}
+            </motion.div>
           </Grid>
-        </motion.div>
+        </Grid>
       </Container>
       </Box>
 
-      {/* Réservation express, à cheval sur le bas du hero */}
-      <Container
-        maxWidth="lg"
-        sx={{ position: "relative", zIndex: 2, mt: { xs: -9, md: -11 } }}
-      >
-        <motion.div
-          initial={reduce ? false : { opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, ease: EASE, delay: 1 }}
-        >
-          <QuickBooking rooms={bookingRooms ?? undefined} airbnbHref={airbnbHref} />
-        </motion.div>
-      </Container>
+      <Box
+        aria-hidden
+        sx={{
+          height: { xs: 32, md: 56 },
+          mt: { xs: -2, md: -4 },
+          mb: { xs: 4, md: 6 },
+          background: "linear-gradient(180deg, rgba(10,13,12,0.12), var(--background-color) 70%)",
+        }}
+      />
     </>
   );
 }

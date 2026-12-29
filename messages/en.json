@@ -66,7 +66,7 @@
       "anyRoom": "Any room",
       "reserveAirbnb": "Book",
       "submit": "Check availability",
-      "completeDatesHint": "Choose check-in and check-out (at least one night). Check-out is suggested automatically after check-in.",
+      "completeDatesHint": "Choose check-in and check-out (at least one night).",
       "message": "Hello DANDELA House, I would like to book {room} from {checkIn} to {checkOut} for {guests}. Is it available?",
       "roomAny": "a room",
       "roomNamed": "the {name} room",

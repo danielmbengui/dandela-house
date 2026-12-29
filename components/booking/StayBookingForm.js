@@ -59,7 +59,7 @@ const fieldSx = {
 const guestFieldSx = {
   ...fieldSx,
   flex: "1 1 0",
-  minWidth: { xs: 0, sm: 100 },
+  minWidth: { xs: "100%", sm: 100 },
 };
 
 /**
@@ -279,7 +279,7 @@ export default function StayBookingForm({
           sx={fieldSx}
         />
       </Stack>
-      <Stack direction="row" sx={{ gap: 1.5, width: "100%" }}>
+      <Stack direction={{ xs: "column", sm: "row" }} sx={{ gap: 1.5, width: "100%" }}>
         <TextField
           select
           label={t("adults")}
@@ -331,7 +331,7 @@ export default function StayBookingForm({
             direction="row"
             sx={{ flexWrap: "wrap", justifyContent: "space-between", columnGap: 2, rowGap: 0.25 }}
           >
-            <Typography sx={{ fontWeight: 600 }}>{pricing.headline}</Typography>
+            <Typography sx={{ fontWeight: 600, color: "var(--font-color)" }}>{pricing.headline}</Typography>
             {pricing.total ? (
               <Typography sx={{ fontWeight: 600, color: "var(--primary)" }}>{pricing.total}</Typography>
             ) : null}
@@ -352,8 +352,8 @@ export default function StayBookingForm({
       spacing={1}
       sx={{
         flexShrink: 0,
-        minWidth: layout === "hero" ? { lg: 200 } : undefined,
-        alignSelf: { xs: "stretch", lg: layout === "hero" ? "center" : "stretch" },
+        minWidth: layout === "hero" ? { xl: 220 } : undefined,
+        alignSelf: "stretch",
         width: layout === "sidebar" ? "100%" : undefined,
       }}
     >
@@ -417,19 +417,18 @@ export default function StayBookingForm({
     <Stack
       component="form"
       onSubmit={openWhatsApp}
-      direction={layout === "hero" ? { xs: "column", lg: "row" } : "column"}
-      spacing={{ xs: 2, lg: layout === "hero" ? 3 : 2 }}
-      sx={{ alignItems: layout === "hero" ? { lg: "center" } : "stretch" }}
+      direction={layout === "hero" ? { xs: "column", xl: "row" } : "column"}
+      spacing={{ xs: 2, xl: layout === "hero" ? 3 : 2 }}
+      sx={{ alignItems: "stretch" }}
     >
       {showHeader ? (
-        <Box sx={{ minWidth: layout === "hero" ? { lg: 200 } : undefined }}>
+        <Box sx={{ minWidth: layout === "hero" ? { xl: 220 } : undefined, flexShrink: 0 }}>
           <Typography
             variant={layout === "sidebar" ? "overline" : "h6"}
             sx={{
               lineHeight: 1.2,
-              ...(layout === "sidebar"
-                ? { color: "var(--primary)", letterSpacing: "0.12em" }
-                : {}),
+              color: layout === "sidebar" ? "var(--primary)" : "var(--font-color)",
+              ...(layout === "sidebar" ? { letterSpacing: "0.12em" } : {}),
             }}
           >
             {headerTitle}
@@ -453,7 +452,15 @@ export default function StayBookingForm({
   }
 
   return (
-    <GlassCard strong component="div" sx={{ p: cardPadding, ...sx }}>
+    <GlassCard
+      strong
+      component="div"
+      sx={{
+        p: cardPadding,
+        ...(layout === "hero" ? { color: "var(--font-color)" } : {}),
+        ...sx,
+      }}
+    >
       {inner}
     </GlassCard>
   );

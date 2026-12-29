@@ -15,7 +15,7 @@ export default function MarqueeStrip({ items = [] }) {
       aria-hidden
       className="marquee-root"
       sx={{
-        mt: { xs: 8, md: 10 },
+        mt: { xs: 2, md: 4 },
         py: 2.4,
         borderTop: "1px solid var(--border)",
         borderBottom: "1px solid var(--border)",

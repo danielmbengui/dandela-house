@@ -66,7 +66,7 @@
       "anyRoom": "Qualquer",
       "reserveAirbnb": "Reservar",
       "submit": "Pedir disponibilidade",
-      "completeDatesHint": "Escolha a Chegada e a Partida (mínimo uma noite). Ao escolher a chegada, a partida é sugerida automaticamente.",
+      "completeDatesHint": "Escolha a Chegada e a Partida (mínimo uma noite).",
       "message": "Olá DANDELA House, gostaria de reservar {room} de {checkIn} a {checkOut} para {guests}. Está disponível?",
       "roomAny": "um quarto",
       "roomNamed": "o quarto {name}",
