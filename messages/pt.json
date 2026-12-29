@@ -66,7 +66,9 @@
       "anyRoom": "Qualquer",
       "reserveAirbnb": "Reservar",
       "submit": "Pedir disponibilidade",
-      "completeDatesHint": "Escolha a Chegada e a Partida (mínimo uma noite).",
+      "completeDatesHint": "Escolha a data de partida (mínimo uma noite após a chegada).",
+      "checkOutNeedsCheckIn": "Escolha primeiro a data de chegada.",
+      "checkOutAfterCheckIn": "A partida deve ser no mínimo no dia seguinte à chegada.",
       "message": "Olá DANDELA House, gostaria de reservar {room} de {checkIn} a {checkOut} para {guests}. Está disponível?",
       "roomAny": "um quarto",
       "roomNamed": "o quarto {name}",
@@ -76,7 +78,16 @@
       "stayTotal": "{count, plural, one {# noite} other {# noites}}: {price}",
       "messagePrice": "Preço apresentado: {price} / noite.",
       "messageTotal": "Preço apresentado: {price} por {count, plural, one {# noite} other {# noites}}.",
-      "messageCurrency": "Moeda pretendida: {currency}."
+      "messageCurrency": "Moeda pretendida: {currency}.",
+      "availabilityLoading": "A verificar disponibilidades…",
+      "availabilityError": "Não foi possível carregar as disponibilidades. Pode escrever-nos no WhatsApp na mesma.",
+      "stayDatesSummary": "{checkIn} → {checkOut} · {count, plural, one {# noite} other {# noites}}",
+      "roomsAvailableTitle": "{count, plural, =0 {Nenhum quarto livre} one {# quarto livre} other {# quartos livres}}",
+      "roomsUnavailableTitle": "Ocupados nestas datas",
+      "noRoomsAvailable": "Nenhum quarto está livre nestas datas. Tente outras datas ou contacte-nos no WhatsApp.",
+      "roomAvailable": "{name}",
+      "roomUnavailable": "{name}",
+      "messageFreeRooms": "Quartos livres: {names}"
     },
     "floorPlan": {
       "kicker": "Planta interativa",

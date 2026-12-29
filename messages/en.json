@@ -66,7 +66,9 @@
       "anyRoom": "Any room",
       "reserveAirbnb": "Book",
       "submit": "Check availability",
-      "completeDatesHint": "Choose check-in and check-out (at least one night).",
+      "completeDatesHint": "Choose your check-out date (at least one night after check-in).",
+      "checkOutNeedsCheckIn": "Choose your check-in date first.",
+      "checkOutAfterCheckIn": "Check-out must be at least the day after check-in.",
       "message": "Hello DANDELA House, I would like to book {room} from {checkIn} to {checkOut} for {guests}. Is it available?",
       "roomAny": "a room",
       "roomNamed": "the {name} room",
@@ -76,7 +78,16 @@
       "stayTotal": "{count, plural, one {# night} other {# nights}}: {price}",
       "messagePrice": "Price shown: {price} / night.",
       "messageTotal": "Price shown: {price} for {count, plural, one {# night} other {# nights}}.",
-      "messageCurrency": "Preferred currency: {currency}."
+      "messageCurrency": "Preferred currency: {currency}.",
+      "availabilityLoading": "Checking availability…",
+      "availabilityError": "Availability could not be loaded. You can still message us on WhatsApp.",
+      "stayDatesSummary": "{checkIn} → {checkOut} · {count, plural, one {# night} other {# nights}}",
+      "roomsAvailableTitle": "{count, plural, =0 {No rooms available} one {# room available} other {# rooms available}}",
+      "roomsUnavailableTitle": "Booked on these dates",
+      "noRoomsAvailable": "No room is free for these dates. Try other dates or contact us on WhatsApp.",
+      "roomAvailable": "{name}",
+      "roomUnavailable": "{name}",
+      "messageFreeRooms": "Available rooms: {names}"
     },
     "floorPlan": {
       "kicker": "Interactive plan",

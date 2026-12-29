@@ -1,21 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Box,
-  Button,
-  MenuItem,
-  Stack,
-  TextField,
-  Typography,
-} from "@mui/material";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
+import { Box, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import ChildrenAgeInfo from "@/components/booking/ChildrenAgeInfo";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
 import { useCurrency, useRoomPricing } from "@/components/providers/CurrencyProvider";
-import { airbnbBookingHref } from "@/lib/airbnb";
 import {
   adultOptions,
   babyOptions,
@@ -32,8 +22,9 @@ import {
 } from "@/lib/bookingStayDates";
 import { BASE_CURRENCY, CURRENCIES, pickStartingPrice } from "@/lib/currencies";
 import { formatMoney } from "@/lib/format";
+import { fetchRoomStaysClient } from "@/lib/bookingFetchAvailability";
 import { homeRooms } from "@/lib/rooms";
-import { whatsappHref } from "@/lib/site";
+import { calendarExclusiveEndIso, roomAvailableForStay } from "@/lib/roomStayUtils";
 
 const fieldSx = {
   flex: 1,
@@ -81,8 +72,8 @@ export default function StayBookingForm({
   layout = "hero",
   rooms: roomsProp,
   roomId = "any",
-  roomMessage,
-  airbnbHref = null,
+  roomMessage: _roomMessage,
+  airbnbHref: _airbnbHref = null,
   showHeader = true,
   title,
   subtitle,
@@ -105,6 +96,10 @@ export default function StayBookingForm({
   const [adults, setAdults] = useState(1);
   const [children, setChildren] = useState(0);
   const [babies, setBabies] = useState(0);
+  /** @type {["idle", "loading", "ready", "error"]} */
+  const [availabilityState, setAvailabilityState] = useState("idle");
+  /** @type {Record<string, boolean>|null} */
+  const [availabilityByRoom, setAvailabilityByRoom] = useState(null);
 
   const { maxAdults, maxChildren, maxBabies, maxPeople } = useMemo(
     () => bookingCapacityLimits(rooms, roomId),
@@ -141,48 +136,79 @@ export default function StayBookingForm({
     [checkIn, today],
   );
 
+  /** Quand l’arrivée change : proposer un départ ou corriger seulement si le départ est invalide. */
   useEffect(() => {
     if (!isIsoDate(checkIn) || !earliestCheckOut) return;
-    if (!checkOut || checkOut < earliestCheckOut) {
-      setCheckOut(earliestCheckOut);
-    }
-  }, [checkIn, earliestCheckOut, checkOut]);
+    setCheckOut((prev) => {
+      if (!prev) return earliestCheckOut;
+      if (prev <= checkIn || prev < earliestCheckOut) return earliestCheckOut;
+      return prev;
+    });
+  }, [checkIn, earliestCheckOut]);
 
   const canSubmit = useMemo(
     () => isStayBookingComplete({ checkIn, checkOut, today }),
     [checkIn, checkOut, today],
   );
 
-  const effectiveAirbnbHref = useMemo(() => {
-    const fromProp = String(airbnbHref ?? "").trim();
+  const roomsToCheck = useMemo(() => {
     if (roomId && roomId !== "any") {
-      const room = rooms.find((item) => item.id === roomId || item.slug === roomId);
-      const fromRoom = String(room?.airbnbHref ?? "").trim();
-      if (fromRoom) return fromRoom;
+      return rooms.filter((r) => r.id === roomId || r.slug === roomId);
     }
-    return fromProp;
-  }, [airbnbHref, roomId, rooms]);
+    return rooms;
+  }, [rooms, roomId]);
 
-  const airbnbConfigured = useMemo(
-    () => Boolean(String(effectiveAirbnbHref ?? "").trim()),
-    [effectiveAirbnbHref],
-  );
+  useEffect(() => {
+    if (!canSubmit || !roomsToCheck.length) {
+      setAvailabilityState("idle");
+      setAvailabilityByRoom(null);
+      return undefined;
+    }
 
-  const guestsLabel = useMemo(() => {
-    const parts = [t("adultsValue", { count: adults })];
-    if (children > 0) parts.push(t("childrenValue", { count: children }));
-    if (babies > 0) parts.push(t("babiesValue", { count: babies }));
-    return parts.join(", ");
-  }, [t, adults, children, babies]);
+    const rangeTo = calendarExclusiveEndIso(checkOut);
+    let canceled = false;
+    setAvailabilityState("loading");
+    setAvailabilityByRoom(null);
 
-  const roomForMessage =
-    roomMessage?.trim() ||
-    (roomId && roomId !== "any"
-      ? (() => {
-          const r = rooms.find((item) => item.id === roomId || item.slug === roomId);
-          return r?.name ? t("roomNamed", { name: r.name }) : t("roomAny");
-        })()
-      : t("roomAny"));
+    (async () => {
+      try {
+        const entries = await Promise.all(
+          roomsToCheck.map(async (room) => {
+            const uid = String(room.id ?? "").trim();
+            if (!uid) return [uid, false];
+            const stays = await fetchRoomStaysClient(uid, { from: checkIn, to: rangeTo });
+            const free = roomAvailableForStay(stays, checkIn, checkOut);
+            return [uid, free];
+          }),
+        );
+        if (canceled) return;
+        setAvailabilityByRoom(Object.fromEntries(entries));
+        setAvailabilityState("ready");
+      } catch {
+        if (!canceled) {
+          setAvailabilityByRoom(null);
+          setAvailabilityState("error");
+        }
+      }
+    })();
+
+    return () => {
+      canceled = true;
+    };
+  }, [canSubmit, checkIn, checkOut, roomsToCheck]);
+
+  const { availableRoomsList, unavailableRoomsList } = useMemo(() => {
+    if (!canSubmit || availabilityState !== "ready" || !availabilityByRoom) {
+      return { availableRoomsList: [], unavailableRoomsList: [] };
+    }
+    const available = [];
+    const unavailable = [];
+    for (const room of roomsToCheck) {
+      if (availabilityByRoom[room.id]) available.push(room);
+      else unavailable.push(room);
+    }
+    return { availableRoomsList: available, unavailableRoomsList: unavailable };
+  }, [availabilityByRoom, availabilityState, canSubmit, roomsToCheck]);
 
   /** Chambre précise : son tarif et le total du séjour. Sinon : prix minimum dans la devise choisie. */
   const pricing = useMemo(() => {
@@ -206,11 +232,26 @@ export default function StayBookingForm({
       };
     }
 
-    const start = pickStartingPrice(rooms, currency);
+    const availableRooms =
+      availabilityByRoom && availabilityState === "ready"
+        ? rooms.filter((r) => availabilityByRoom[r.id])
+        : rooms;
+    const priceRooms = availableRooms.length ? availableRooms : rooms;
+    const start = pickStartingPrice(priceRooms, currency);
     if (!start) return null;
+
+    const nightsCount = nightsBetween(checkIn, checkOut);
+    const stayTotal = formatMoney(start.price * nightsCount, CURRENCIES[start.code]);
+
     return {
-      headline: t("fromPrice", { price: formatMoney(start.price, CURRENCIES[start.code]) }),
-      total: null,
+      headline: canSubmit
+        ? t("stayDatesSummary", {
+            checkIn: toDisplayDate(checkIn),
+            checkOut: toDisplayDate(checkOut),
+            count: nightsCount,
+          })
+        : t("fromPrice", { price: formatMoney(start.price, CURRENCIES[start.code]) }),
+      total: canSubmit ? t("stayTotal", { count: nightsCount, price: stayTotal }) : null,
       note: !start.matches
         ? tCurrency("noneAvailable", { currency })
         : start.partial
@@ -218,37 +259,27 @@ export default function StayBookingForm({
           : null,
       message: currency === BASE_CURRENCY ? "" : t("messageCurrency", { currency }),
     };
-  }, [canSubmit, checkIn, checkOut, currency, priceOf, roomId, rooms, t, tCurrency]);
+  }, [
+    availabilityByRoom,
+    availabilityState,
+    canSubmit,
+    checkIn,
+    checkOut,
+    currency,
+    priceOf,
+    roomId,
+    rooms,
+    t,
+    tCurrency,
+  ]);
 
-  const whatsappLink = useMemo(() => {
-    const request = t("message", {
-      room: roomForMessage,
-      checkIn: toDisplayDate(checkIn) ?? t("undated"),
-      checkOut: toDisplayDate(checkOut) ?? t("undated"),
-      guests: guestsLabel,
-    });
-    return whatsappHref([request, pricing?.message].filter(Boolean).join(" "));
-  }, [t, roomForMessage, checkIn, checkOut, guestsLabel, pricing]);
-
-  const airbnbLink = useMemo(() => {
-    const base = String(effectiveAirbnbHref ?? "").trim();
-    if (!base) return "";
-    return airbnbBookingHref(base, { checkIn, checkOut, adults, children, babies });
-  }, [effectiveAirbnbHref, checkIn, checkOut, adults, children, babies]);
-
-  const openWhatsApp = (e) => {
-    e.preventDefault();
-    if (!canSubmit) return;
-    window.open(whatsappLink, "_blank", "noopener,noreferrer");
-  };
-
-  const openAirbnb = (e) => {
-    e.preventDefault();
-    if (!canSubmit || !airbnbLink) return;
-    window.open(airbnbLink, "_blank", "noopener,noreferrer");
-  };
-
-  const submitHint = canSubmit ? undefined : t("completeDatesHint");
+  const checkOutHelper = !isIsoDate(checkIn)
+    ? t("checkOutNeedsCheckIn")
+    : !isIsoDate(checkOut)
+      ? t("completeDatesHint")
+      : checkOut <= checkIn
+        ? t("checkOutAfterCheckIn")
+        : undefined;
 
   const headerTitle = title ?? t("title");
   const headerSubtitle = subtitle ?? t("subtitle");
@@ -271,10 +302,15 @@ export default function StayBookingForm({
           label={t("checkOut")}
           type="date"
           value={checkOut}
+          disabled={!isIsoDate(checkIn)}
+          helperText={checkOutHelper}
           onChange={(e) => setCheckOut(e.target.value)}
           slotProps={{
             inputLabel: { shrink: true },
-            htmlInput: { min: earliestCheckOut || today },
+            htmlInput: {
+              min: isIsoDate(checkIn) ? earliestCheckOut : undefined,
+            },
+            formHelperText: { sx: { mx: 0 } },
           }}
           sx={fieldSx}
         />
@@ -343,80 +379,55 @@ export default function StayBookingForm({
           ) : null}
         </Box>
       ) : null}
-    </Stack>
-  );
-
-  const actionsBlock = (
-    <Stack
-      direction="column"
-      spacing={1}
-      sx={{
-        flexShrink: 0,
-        minWidth: layout === "hero" ? { xl: 220 } : undefined,
-        alignSelf: "stretch",
-        width: layout === "sidebar" ? "100%" : undefined,
-      }}
-    >
-      {!canSubmit ? (
-        <Typography
-          variant="body2"
-          role="status"
-          sx={{ color: "var(--text-muted)", lineHeight: 1.45, px: 0.25 }}
-        >
-          {submitHint}
-        </Typography>
-      ) : null}
-      <Button
-        type="submit"
-        disabled={!canSubmit}
-        title={submitHint}
-        variant={airbnbConfigured && canSubmit ? "outlined" : "contained"}
-        color="primary"
-        size="large"
-        startIcon={<WhatsAppIcon />}
-        sx={{
-          whiteSpace: "nowrap",
-          px: 3,
-          py: layout === "sidebar" ? 1.2 : 1.4,
-          width: "100%",
-          borderRadius: layout === "sidebar" ? "999px" : undefined,
-          textTransform: "none",
-          fontWeight: 600,
-        }}
-      >
-        {t("submit")}
-      </Button>
-      {airbnbConfigured ? (
-        <Button
-          type="button"
-          disabled={!canSubmit}
-          title={submitHint}
-          variant="contained"
-          color="primary"
-          size="large"
-          className="arrow-link"
-          endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 18 }} />}
-          onClick={openAirbnb}
-          sx={{
-            whiteSpace: "nowrap",
-            px: 3,
-            py: layout === "sidebar" ? 1.2 : 1.4,
-            width: "100%",
-            borderRadius: layout === "sidebar" ? "999px" : undefined,
-            textTransform: "none",
-            fontWeight: 600,
-          }}
-        >
-          {t("reserveAirbnb")}
-        </Button>
+      {canSubmit ? (
+        <Box sx={{ px: 0.25 }} aria-live="polite">
+          {availabilityState === "loading" ? (
+            <Typography variant="body2" sx={{ color: "var(--text-muted)" }}>
+              {t("availabilityLoading")}
+            </Typography>
+          ) : null}
+          {availabilityState === "error" ? (
+            <Typography variant="body2" sx={{ color: "var(--text-muted)" }}>
+              {t("availabilityError")}
+            </Typography>
+          ) : null}
+          {availabilityState === "ready" ? (
+            <Stack spacing={1}>
+              <Typography sx={{ fontWeight: 600, color: "var(--font-color)" }}>
+                {t("roomsAvailableTitle", { count: availableRoomsList.length })}
+              </Typography>
+              {availableRoomsList.length ? (
+                <Typography
+                  component="p"
+                  variant="body2"
+                  sx={{ color: "var(--text-muted)", lineHeight: 1.55 }}
+                >
+                  {availableRoomsList.map((r) => r.name).join(" · ")}
+                </Typography>
+              ) : (
+                <Typography variant="body2" sx={{ color: "var(--primary)" }}>
+                  {t("noRoomsAvailable")}
+                </Typography>
+              )}
+              {unavailableRoomsList.length > 0 && roomId === "any" ? (
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: "var(--text-faint)" }}>
+                    {t("roomsUnavailableTitle")}
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: "var(--text-faint)", lineHeight: 1.55 }}>
+                    {unavailableRoomsList.map((r) => r.name).join(" · ")}
+                  </Typography>
+                </Box>
+              ) : null}
+            </Stack>
+          ) : null}
+        </Box>
       ) : null}
     </Stack>
   );
 
   const inner = (
     <Stack
-      component="form"
-      onSubmit={openWhatsApp}
       direction={layout === "hero" ? { xs: "column", xl: "row" } : "column"}
       spacing={{ xs: 2, xl: layout === "hero" ? 3 : 2 }}
       sx={{ alignItems: "stretch" }}
@@ -439,7 +450,6 @@ export default function StayBookingForm({
         </Box>
       ) : null}
       {fieldsBlock}
-      {actionsBlock}
     </Stack>
   );
 
