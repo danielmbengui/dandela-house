@@ -13,6 +13,7 @@ import { useTranslations } from "next-intl";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import GlassCard, { cardPadding, cardRadius } from "@/components/ui/GlassCard";
+import { WEBSITE_ENTRY_IMAGE_SRC } from "@/lib/websiteImages";
 
 const ITEMS = [
   { key: "garage", Icon: GarageOutlinedIcon },
@@ -63,8 +64,12 @@ function Tile({ item, index }) {
   );
 }
 
-export default function ExperienceSection() {
+/**
+ * @param {{ entryImageSrc?: string }} props — `entryImageSrc` fourni par la page serveur pour éviter tout décalage SSR/client.
+ */
+export default function ExperienceSection({ entryImageSrc = WEBSITE_ENTRY_IMAGE_SRC }) {
   const t = useTranslations("home.experience");
+  const entrySrc = String(entryImageSrc ?? WEBSITE_ENTRY_IMAGE_SRC).trim() || WEBSITE_ENTRY_IMAGE_SRC;
 
   return (
     <Box component="section" id="amenities" className="section-anchor" sx={{ py: { xs: 10, md: 14 } }}>
@@ -86,11 +91,12 @@ export default function ExperienceSection() {
                 }}
               >
                 <Image
-                  src="/images/dandela-house-parking.png"
+                  key={entrySrc}
+                  src={entrySrc}
                   alt=""
                   fill
                   sizes="(max-width: 900px) 100vw, 40vw"
-                  style={{ objectFit: "cover", objectPosition: "center 35%" }}
+                  style={{ objectFit: "cover", objectPosition: "center center" }}
                 />
                 <Box
                   sx={{

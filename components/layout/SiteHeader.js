@@ -24,6 +24,7 @@ import { useTranslations, useLocale } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { localeFlags, routing } from "@/i18n/routing";
 import { useThemeMode } from "@/components/providers/ThemeModeProvider";
+import HeaderPreferences from "@/components/layout/HeaderPreferences";
 import BrandLogo from "@/components/brand/BrandLogo";
 import PartnerBadges from "@/components/brand/PartnerBadges";
 import { rooms } from "@/lib/rooms";
@@ -114,8 +115,8 @@ const legalNavItems = [
   { key: "legalPrivacy", pathname: "/legal/privacy" },
 ];
 
-/** @param {{ partnerBadges?: { kind: "tourist" | "airbnb", href: string }[], airbnbHref?: string|null }} props */
-export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
+/** @param {{ partnerBadges?: { kind: "tourist" | "airbnb", href: string }[] }} props */
+export default function SiteHeader({ partnerBadges = [] }) {
   const t = useTranslations();
   const locale = useLocale();
   const pathname = usePathname();
@@ -686,21 +687,7 @@ export default function SiteHeader({ partnerBadges = [], airbnbHref = null }) {
 
           <Box sx={{ flexGrow: { xs: 1, lg: 0 } }} />
 
-          {!isLegalPage ? (
-            <Button
-              component="a"
-              href={String(airbnbHref ?? "").trim() || whatsappHref()}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="contained"
-              color="primary"
-              className="arrow-link"
-              endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
-              sx={{ display: { xs: "none", sm: "inline-flex" }, py: 0.9, px: 2 }}
-            >
-              {t("nav.contactCta")}
-            </Button>
-          ) : null}
+          <HeaderPreferences borderColor={borderColor} />
 
           <Button
             aria-expanded={menuOpen}

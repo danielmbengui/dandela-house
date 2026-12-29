@@ -11,7 +11,9 @@ import ReviewsSection from "./ReviewsSection";
 import FaqSection from "./FaqSection";
 import BookingCtaSection from "./BookingCtaSection";
 import { bannerTextForLocale, fetchEntityBanners, receptionHoursFromBanners } from "@/lib/api/banners";
-import { fetchHouseGalleryImages, resolveGalleryImages } from "@/lib/api/galleries";
+import { resolveWebsiteGalleryImages } from "@/lib/websiteGallery.server";
+import { WEBSITE_ENTRY_IMAGE_SRC } from "@/lib/websiteImages";
+import { enrichRoomsWithAirbnbHrefs } from "@/lib/api/entityContacts";
 import { fetchEntityLocation } from "@/lib/api/location";
 import { fetchHouseFloorPlan } from "@/lib/api/floorPlan";
 import { fetchReceptionHoursDisplay } from "@/lib/api/openingHours";
@@ -22,8 +24,10 @@ import {
   fetchHomeRooms,
   fetchHouseCommonPlaces,
   fetchHouseServicePlaces,
+  fetchRoomShowcaseCards,
   mergeRoomCapacityFields,
   minHomeRoomPrice,
+  sortHomeRoomsForDisplay,
 } from "@/lib/api/rooms";
 import { homeRooms, startingPrice as fallbackStartingPrice } from "@/lib/rooms";
 
@@ -35,24 +39,27 @@ export default async function HomePage() {
     weekday: (isoDay) => tOpeningHours(`weekdays.${WEEKDAY_ISO_TO_KEY[isoDay]}`),
   };
 
-  const [entityBanners, apiRooms, bookableRooms, entityLocation, apiGallery, commonPlaces, servicePlaces, floorPlan, priceSummary, receptionHoursDisplay] =
+  const [entityBanners, apiRooms, bookableRooms, entityLocation, commonPlaces, servicePlaces, floorPlan, priceSummary, receptionHoursDisplay] =
     await Promise.all([
       fetchEntityBanners(locale),
       fetchHomeRooms(),
       fetchBookableRoomCards(),
       fetchEntityLocation(locale),
-      fetchHouseGalleryImages(),
       fetchHouseCommonPlaces(),
       fetchHouseServicePlaces(),
       fetchHouseFloorPlan(),
       fetchHouseMinRoomPrice(),
       fetchReceptionHoursDisplay(locale, openingHoursCopy),
     ]);
-  const galleryImages = resolveGalleryImages(apiGallery);
-  const roomsForHome = mergeRoomCapacityFields(
+  const roomsMerged = mergeRoomCapacityFields(
     apiRooms.length ? apiRooms : homeRooms,
     bookableRooms,
   );
+  const roomsForHome = sortHomeRoomsForDisplay(
+    await enrichRoomsWithAirbnbHrefs(roomsMerged),
+  );
+  const galleryImages = resolveWebsiteGalleryImages(roomsForHome);
+  const roomShowcaseCards = await fetchRoomShowcaseCards(roomsForHome);
   let marqueeItems = entityBanners
     .map((row) => bannerTextForLocale(row, locale))
     .filter(Boolean);
@@ -91,12 +98,12 @@ export default async function HomePage() {
         services={servicePlaces}
         floorPlan={floorPlan}
       />
-      <RoomsSection rooms={roomsForHome} airbnbHref={entityLocation?.airbnbHref ?? null} />
+      <RoomsSection rooms={roomsForHome} location={entityLocation} />
       <VideoTourSection />
-      <ExperienceSection />
+      <ExperienceSection entryImageSrc={WEBSITE_ENTRY_IMAGE_SRC} />
       <GallerySection images={galleryImages} />
       <LocationSection location={entityLocation} />
-      <ReviewsSection location={entityLocation} />
+      <ReviewsSection roomCards={roomShowcaseCards} />
       <FaqSection />
       <BookingCtaSection location={entityLocation} />
     </div>

@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { Box, Button, Chip, Dialog, DialogContent, IconButton, Stack, Typography } from "@mui/material";
+import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { formatRoomPrice } from "@/lib/format";
+import { useRoomPricing } from "@/components/providers/CurrencyProvider";
+import { airbnbListingHref } from "@/lib/airbnb";
 import { dbZoneI18nKey } from "@/lib/floorPlan";
 import { roomDetailHref } from "@/lib/rooms";
 import { whatsappHref } from "@/lib/site";
@@ -44,6 +46,7 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
   const t = useTranslations("home.floorPlan");
   const tRooms = useTranslations("home.rooms");
   const tBooking = useTranslations("home.booking");
+  const priceOf = useRoomPricing();
 
   const data = place?.source ?? null;
   const isRoom = place?.type === "room";
@@ -69,14 +72,21 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
   const detailHref = isRoom ? roomDetailHref(data) : null;
   const coverSrc = placeCoverSrc(data);
 
-  const bookHref = bookable
+  const roomPrice = bookable ? priceOf(data) : null;
+  const airbnbLink = bookable ? airbnbListingHref(data.airbnbHref) : "";
+  const whatsappLink = bookable
     ? whatsappHref(
-        tBooking("message", {
-          room: tBooking("roomNamed", { name: place.name }),
-          checkIn: tBooking("undated"),
-          checkOut: tBooking("undated"),
-          guests: tBooking("guestsValue", { count: 2 }),
-        }),
+        [
+          tBooking("message", {
+            room: tBooking("roomNamed", { name: place.name }),
+            checkIn: tBooking("undated"),
+            checkOut: tBooking("undated"),
+            guests: tBooking("guestsValue", { count: 2 }),
+          }),
+          roomPrice ? tBooking("messagePrice", { price: roomPrice.text }) : "",
+        ]
+          .filter(Boolean)
+          .join(" "),
       )
     : null;
 
@@ -156,10 +166,15 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
           {bookable ? (
             <>
               <Typography sx={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--text)" }}>
-                {formatRoomPrice(data)}
+                {roomPrice?.text}
                 <Typography component="span" variant="caption" sx={{ ml: 1, color: "var(--text-muted)" }}>
                   {tRooms("perNight")}
                 </Typography>
+                {roomPrice?.note ? (
+                  <Typography variant="body2" sx={{ mt: 0.5, color: "var(--text-muted)" }}>
+                    {roomPrice.note}
+                  </Typography>
+                ) : null}
               </Typography>
 
               <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75 }}>
@@ -173,31 +188,54 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
                 ))}
               </Stack>
 
-              <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ mt: 0.5, flexWrap: "wrap" }}>
-                {detailHref ? (
-                  <Button
-                    component={Link}
-                    href={detailHref}
-                    variant="contained"
-                    color="primary"
-                    onClick={onClose}
-                    sx={{ alignSelf: "flex-start", textTransform: "none", fontWeight: 600 }}
-                  >
-                    {tRooms("viewRoom")}
-                  </Button>
-                ) : null}
+              {/* Réserver : annonce Airbnb de la chambre (sinon maison, puis société), à défaut WhatsApp. */}
+              <Stack spacing={1} sx={{ mt: 0.5 }}>
                 <Button
                   component="a"
-                  href={bookHref}
+                  href={airbnbLink || whatsappLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  variant={detailHref ? "outlined" : "contained"}
+                  variant="contained"
                   color="primary"
-                  startIcon={<WhatsAppIcon />}
-                  sx={{ alignSelf: "flex-start", textTransform: "none", fontWeight: 600 }}
+                  size="large"
+                  fullWidth
+                  className={airbnbLink ? "arrow-link" : undefined}
+                  startIcon={airbnbLink ? null : <WhatsAppIcon />}
+                  endIcon={airbnbLink ? <ArrowOutwardIcon className="arrow" /> : null}
+                  sx={{ textTransform: "none", fontWeight: 700 }}
                 >
                   {tRooms("book")}
                 </Button>
+                {detailHref || airbnbLink ? (
+                  <Stack direction="row" sx={{ gap: 1 }}>
+                    {detailHref ? (
+                      <Button
+                        component={Link}
+                        href={detailHref}
+                        variant="outlined"
+                        color="primary"
+                        onClick={onClose}
+                        sx={{ flex: 1, textTransform: "none", fontWeight: 600 }}
+                      >
+                        {tRooms("viewRoom")}
+                      </Button>
+                    ) : null}
+                    {airbnbLink ? (
+                      <Button
+                        component="a"
+                        href={whatsappLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        variant="outlined"
+                        color="primary"
+                        startIcon={<WhatsAppIcon />}
+                        sx={{ flex: 1, textTransform: "none", fontWeight: 600 }}
+                      >
+                        WhatsApp
+                      </Button>
+                    ) : null}
+                  </Stack>
+                ) : null}
               </Stack>
             </>
           ) : null}

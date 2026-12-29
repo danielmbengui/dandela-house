@@ -14,6 +14,7 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
 import ChildrenAgeInfo from "@/components/booking/ChildrenAgeInfo";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
+import { useCurrency, useRoomPricing } from "@/components/providers/CurrencyProvider";
 import { airbnbBookingHref } from "@/lib/airbnb";
 import {
   adultOptions,
@@ -21,7 +22,16 @@ import {
   bookingCapacityLimits,
   childOptions,
 } from "@/lib/bookingCapacity";
-import { isStayBookingComplete, minCheckOutDate, toDisplayDate } from "@/lib/bookingStayDates";
+import {
+  isIsoDate,
+  isStayBookingComplete,
+  localTodayIso,
+  minCheckOutDate,
+  nightsBetween,
+  toDisplayDate,
+} from "@/lib/bookingStayDates";
+import { BASE_CURRENCY, CURRENCIES, pickStartingPrice } from "@/lib/currencies";
+import { formatMoney } from "@/lib/format";
 import { homeRooms } from "@/lib/rooms";
 import { whatsappHref } from "@/lib/site";
 
@@ -80,7 +90,10 @@ export default function StayBookingForm({
   contained = true,
 }) {
   const t = useTranslations("home.booking");
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const tCurrency = useTranslations("currency");
+  const { currency } = useCurrency();
+  const priceOf = useRoomPricing();
+  const today = useMemo(() => localTodayIso(), []);
 
   const rooms = useMemo(() => {
     const list = roomsProp?.length ? roomsProp : homeRooms;
@@ -129,8 +142,10 @@ export default function StayBookingForm({
   );
 
   useEffect(() => {
-    if (!checkOut || !earliestCheckOut) return;
-    if (checkOut < earliestCheckOut) setCheckOut("");
+    if (!isIsoDate(checkIn) || !earliestCheckOut) return;
+    if (!checkOut || checkOut < earliestCheckOut) {
+      setCheckOut(earliestCheckOut);
+    }
   }, [checkIn, earliestCheckOut, checkOut]);
 
   const canSubmit = useMemo(
@@ -138,7 +153,20 @@ export default function StayBookingForm({
     [checkIn, checkOut, today],
   );
 
-  const airbnbConfigured = useMemo(() => Boolean(String(airbnbHref ?? "").trim()), [airbnbHref]);
+  const effectiveAirbnbHref = useMemo(() => {
+    const fromProp = String(airbnbHref ?? "").trim();
+    if (roomId && roomId !== "any") {
+      const room = rooms.find((item) => item.id === roomId || item.slug === roomId);
+      const fromRoom = String(room?.airbnbHref ?? "").trim();
+      if (fromRoom) return fromRoom;
+    }
+    return fromProp;
+  }, [airbnbHref, roomId, rooms]);
+
+  const airbnbConfigured = useMemo(
+    () => Boolean(String(effectiveAirbnbHref ?? "").trim()),
+    [effectiveAirbnbHref],
+  );
 
   const guestsLabel = useMemo(() => {
     const parts = [t("adultsValue", { count: adults })];
@@ -156,21 +184,57 @@ export default function StayBookingForm({
         })()
       : t("roomAny"));
 
+  /** Chambre précise : son tarif et le total du séjour. Sinon : prix minimum dans la devise choisie. */
+  const pricing = useMemo(() => {
+    const nights = canSubmit ? nightsBetween(checkIn, checkOut) : 0;
+    const room =
+      roomId && roomId !== "any"
+        ? rooms.find((item) => item.id === roomId || item.slug === roomId)
+        : null;
+
+    if (room) {
+      const price = priceOf(room);
+      if (!price) return null;
+      const total = formatMoney(price.price * nights, CURRENCIES[price.code]);
+      return {
+        headline: t("nightPrice", { price: price.text }),
+        total: nights ? t("stayTotal", { count: nights, price: total }) : null,
+        note: price.note,
+        message: nights
+          ? t("messageTotal", { count: nights, price: total })
+          : t("messagePrice", { price: price.text }),
+      };
+    }
+
+    const start = pickStartingPrice(rooms, currency);
+    if (!start) return null;
+    return {
+      headline: t("fromPrice", { price: formatMoney(start.price, CURRENCIES[start.code]) }),
+      total: null,
+      note: !start.matches
+        ? tCurrency("noneAvailable", { currency })
+        : start.partial
+          ? tCurrency("someOnly", { currency })
+          : null,
+      message: currency === BASE_CURRENCY ? "" : t("messageCurrency", { currency }),
+    };
+  }, [canSubmit, checkIn, checkOut, currency, priceOf, roomId, rooms, t, tCurrency]);
+
   const whatsappLink = useMemo(() => {
-    const message = t("message", {
+    const request = t("message", {
       room: roomForMessage,
       checkIn: toDisplayDate(checkIn) ?? t("undated"),
       checkOut: toDisplayDate(checkOut) ?? t("undated"),
       guests: guestsLabel,
     });
-    return whatsappHref(message);
-  }, [t, roomForMessage, checkIn, checkOut, guestsLabel]);
+    return whatsappHref([request, pricing?.message].filter(Boolean).join(" "));
+  }, [t, roomForMessage, checkIn, checkOut, guestsLabel, pricing]);
 
   const airbnbLink = useMemo(() => {
-    const base = String(airbnbHref ?? "").trim();
+    const base = String(effectiveAirbnbHref ?? "").trim();
     if (!base) return "";
     return airbnbBookingHref(base, { checkIn, checkOut, adults, children, babies });
-  }, [airbnbHref, checkIn, checkOut, adults, children, babies]);
+  }, [effectiveAirbnbHref, checkIn, checkOut, adults, children, babies]);
 
   const openWhatsApp = (e) => {
     e.preventDefault();
@@ -261,13 +325,31 @@ export default function StayBookingForm({
           ))}
         </TextField>
       </Stack>
+      {pricing ? (
+        <Box aria-live="polite" sx={{ px: 0.25 }}>
+          <Stack
+            direction="row"
+            sx={{ flexWrap: "wrap", justifyContent: "space-between", columnGap: 2, rowGap: 0.25 }}
+          >
+            <Typography sx={{ fontWeight: 600 }}>{pricing.headline}</Typography>
+            {pricing.total ? (
+              <Typography sx={{ fontWeight: 600, color: "var(--primary)" }}>{pricing.total}</Typography>
+            ) : null}
+          </Stack>
+          {pricing.note ? (
+            <Typography variant="body2" sx={{ mt: 0.25, color: "var(--text-muted)" }}>
+              {pricing.note}
+            </Typography>
+          ) : null}
+        </Box>
+      ) : null}
     </Stack>
   );
 
   const actionsBlock = (
     <Stack
       direction="column"
-      spacing={1.25}
+      spacing={1}
       sx={{
         flexShrink: 0,
         minWidth: layout === "hero" ? { lg: 200 } : undefined,
@@ -275,6 +357,15 @@ export default function StayBookingForm({
         width: layout === "sidebar" ? "100%" : undefined,
       }}
     >
+      {!canSubmit ? (
+        <Typography
+          variant="body2"
+          role="status"
+          sx={{ color: "var(--text-muted)", lineHeight: 1.45, px: 0.25 }}
+        >
+          {submitHint}
+        </Typography>
+      ) : null}
       <Button
         type="submit"
         disabled={!canSubmit}

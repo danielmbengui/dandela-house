@@ -16,7 +16,7 @@ function isAbsoluteUrl(src) {
   return /^https?:\/\//i.test(String(src ?? ""));
 }
 
-function GalleryPhoto({ src, alt, fill, sizes, style }) {
+function GalleryPhoto({ src, alt, fill, sizes, style, priority = false }) {
   if (isAbsoluteUrl(src)) {
     return (
       <Box
@@ -49,6 +49,7 @@ function GalleryPhoto({ src, alt, fill, sizes, style }) {
       alt={alt}
       fill={fill}
       sizes={sizes}
+      priority={priority}
       style={fill ? { objectFit: "cover", ...style } : style}
     />
   );
@@ -91,7 +92,7 @@ export default function GallerySection({ images: imagesProp }) {
           }}
         >
           {galleryImages.map((img, i) => (
-            <Box key={img.id ?? `${img.src}-${i}`} sx={{ ...SPANS[img.span ?? "square"], minHeight: 0 }}>
+            <Box key={img.id ?? img.src} sx={{ ...SPANS[img.span ?? "square"], minHeight: 0 }}>
               <Reveal delay={(i % 4) * 0.06} style={{ height: "100%" }}>
               <Box
                 component="button"
@@ -119,6 +120,7 @@ export default function GallerySection({ images: imagesProp }) {
                   alt={label(img)}
                   fill
                   sizes="(max-width: 900px) 50vw, 25vw"
+                  priority={i === 0}
                   style={{ transition: "transform 1.1s cubic-bezier(.22,1,.36,1)" }}
                 />
                 <Box

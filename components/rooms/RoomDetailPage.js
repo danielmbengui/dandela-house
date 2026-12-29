@@ -30,7 +30,7 @@ import RoomStayCalendar from "@/components/rooms/RoomStayCalendar";
 import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
 import GlassCard, { cardRadius } from "@/components/ui/GlassCard";
-import { formatRoomPrice } from "@/lib/format";
+import { useRoomPricing } from "@/components/providers/CurrencyProvider";
 import { roomDetailHref } from "@/lib/rooms";
 import {
   featuredEquipmentFromCategories,
@@ -244,6 +244,7 @@ export default function RoomDetailPage({
   const t = useTranslations("roomDetail");
   const tRooms = useTranslations("home.rooms");
   const tBooking = useTranslations("home.booking");
+  const roomPrice = useRoomPricing()(room);
   const tEquipCodes = useTranslations("roomDetail.equipment.codes");
   const tEquipCategories = useTranslations("roomDetail.equipment.categories");
 
@@ -465,11 +466,16 @@ export default function RoomDetailPage({
             {!room.comingSoon ? (
               <Box sx={{ textAlign: { xs: "left", sm: "right" }, color: "#f3ede2" }}>
                 <Typography className="font-serif" sx={{ fontSize: { xs: "2rem", md: "2.4rem" }, lineHeight: 1, color: "var(--gold-soft)" }}>
-                  {formatRoomPrice(room)}
+                  {roomPrice?.text}
                 </Typography>
                 <Typography variant="body2" sx={{ opacity: 0.8 }}>
                   {tRooms("perNight")}
                 </Typography>
+                {roomPrice?.note ? (
+                  <Typography variant="body2" sx={{ mt: 0.5 }}>
+                    {roomPrice.note}
+                  </Typography>
+                ) : null}
               </Box>
             ) : null}
           </Stack>
@@ -498,11 +504,16 @@ export default function RoomDetailPage({
                         {t("priceLabel")}
                       </Typography>
                       <Typography className="font-serif" sx={{ fontSize: "1.75rem", lineHeight: 1.1, color: "var(--primary)" }}>
-                        {formatRoomPrice(room)}
+                        {roomPrice?.text}
                         <Box component="span" sx={{ fontSize: "0.95rem", color: "var(--text-muted)", ml: 0.75, fontFamily: "inherit" }}>
                           {tRooms("perNight")}
                         </Box>
                       </Typography>
+                      {roomPrice?.note ? (
+                        <Typography variant="body2" sx={{ mt: 0.5, color: "var(--text-muted)" }}>
+                          {roomPrice.note}
+                        </Typography>
+                      ) : null}
                     </Box>
                     {capacityText ? (
                       <Stack direction="row" spacing={1} sx={{ alignItems: "flex-start" }}>
@@ -636,16 +647,18 @@ export default function RoomDetailPage({
               {!room.comingSoon ? (
                 <Stack spacing={2} sx={{ width: "100%" }}>
                   <MulticaixaComingSoon variant="compact" />
-                  <StayBookingForm
-                    layout="sidebar"
-                    rooms={[room]}
-                    roomId={room.id}
-                    roomMessage={tBooking("roomNamed", { name: room.name })}
-                    airbnbHref={airbnbHref}
-                    title={t("bookingTitle")}
-                    subtitle={t("bookingSubtitle")}
-                    sx={{ width: "100%" }}
-                  />
+                  <Box id="booking" sx={{ width: "100%", scrollMarginTop: { xs: 88, md: 96 } }}>
+                    <StayBookingForm
+                      layout="sidebar"
+                      rooms={[room]}
+                      roomId={room.id}
+                      roomMessage={tBooking("roomNamed", { name: room.name })}
+                      airbnbHref={airbnbHref}
+                      title={t("bookingTitle")}
+                      subtitle={t("bookingSubtitle")}
+                      sx={{ width: "100%" }}
+                    />
+                  </Box>
                 </Stack>
               ) : (
                 <Chip label={tRooms("soon")} color="default" />

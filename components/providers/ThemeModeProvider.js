@@ -12,7 +12,6 @@ import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 import { buildMuiTheme } from "@/lib/muiTheme";
 import {
-  CONSENT,
   DEFAULT_THEME_MODE,
   THEME_STORAGE_KEY,
   canPersistPreferences,
@@ -31,10 +30,13 @@ const ThemeModeContext = createContext({
 /** Thème MUI identique SSR + 1er rendu client (toujours clair), puis prefs utilisateur si consentement. */
 const SSR_MUI_MODE = "light";
 
+/** Garde le choix quand un changement de langue remonte le layout (jamais écrit côté serveur). */
+let sessionMode = null;
+
 export function ThemeModeProvider({ children }) {
-  const [mode, setModeState] = useState(DEFAULT_THEME_MODE);
-  const [resolvedMode, setResolvedMode] = useState(SSR_MUI_MODE);
-  const [muiMode, setMuiMode] = useState(SSR_MUI_MODE);
+  const [mode, setModeState] = useState(() => sessionMode ?? DEFAULT_THEME_MODE);
+  const [resolvedMode, setResolvedMode] = useState(() => sessionMode ?? SSR_MUI_MODE);
+  const [muiMode, setMuiMode] = useState(() => sessionMode ?? SSR_MUI_MODE);
   const [persistPreferences, setPersistPreferences] = useState(false);
 
   const setPreferencesPersistence = useCallback((enabled) => {
@@ -45,6 +47,7 @@ export function ThemeModeProvider({ children }) {
     const consent = readConsentClient();
     const persist = canPersistPreferences(consent);
     setPersistPreferences(persist);
+    if (sessionMode) return;
     setModeState(persist ? readStoredThemeClient() : DEFAULT_THEME_MODE);
   }, []);
 
@@ -58,17 +61,11 @@ export function ThemeModeProvider({ children }) {
     setMuiMode(resolved);
   }, [mode, persistPreferences]);
 
-  useEffect(() => {
-    if (persistPreferences) return undefined;
-    if (readConsentClient() === CONSENT.rejected) {
-      setModeState(DEFAULT_THEME_MODE);
-    }
-  }, [persistPreferences]);
-
   const muiTheme = useMemo(() => buildMuiTheme(muiMode), [muiMode]);
 
   const setMode = useCallback((next) => {
-    setModeState(normalizeThemeMode(next));
+    sessionMode = normalizeThemeMode(next);
+    setModeState(sessionMode);
   }, []);
 
   const value = useMemo(

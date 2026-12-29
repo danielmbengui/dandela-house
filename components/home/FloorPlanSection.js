@@ -19,7 +19,7 @@ import {
   placeSubtitleOnFloorPlan,
   placeTitleOnFloorPlan,
 } from "@/lib/floorPlan";
-import { formatRoomPrice } from "@/lib/format";
+import { useRoomPricing } from "@/components/providers/CurrencyProvider";
 import { homeRooms } from "@/lib/rooms";
 
 const FloorPlanCanvas = dynamic(() => import("@/components/home/floorPlan/FloorPlanCanvas"), {
@@ -97,6 +97,7 @@ export default function FloorPlanSection({
   const t = useTranslations("home.floorPlan");
   const tRoomHeading = useTranslations("roomDetail.floorPlan");
   const tRooms = useTranslations("home.rooms");
+  const priceOf = useRoomPricing();
   const { resolvedMode } = useThemeMode();
   const reducedMotion = useReducedMotion();
 
@@ -488,7 +489,7 @@ export default function FloorPlanSection({
                   isRoom
                     ? place.source.comingSoon
                       ? tRooms("soon")
-                      : `${formatRoomPrice(place.source)} ${tRooms("perNight")}`
+                      : `${priceOf(place.source)?.text ?? ""} ${tRooms("perNight")}`
                     : null,
                 ]
                   .filter(Boolean)

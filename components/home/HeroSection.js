@@ -11,6 +11,8 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { EASE } from "@/components/ui/Reveal";
 import { startingPrice } from "@/lib/rooms";
+import { useCurrency } from "@/components/providers/CurrencyProvider";
+import { BASE_CURRENCY, CURRENCIES, pickStartingPrice } from "@/lib/currencies";
 import { formatMoney } from "@/lib/format";
 import { HERO_COVER_IMAGE } from "@/lib/site";
 import QuickBooking from "./QuickBooking";
@@ -127,6 +129,24 @@ export default function HeroSection({
   const reduce = useReducedMotion();
 
   const priceKz = startingPriceKz ?? startingPrice;
+  const { currency } = useCurrency();
+  const tCurrency = useTranslations("currency");
+  /**
+   * Minimum des chambres dans la devise choisie, sinon en Kz. Le résumé de l’API ne sert que de repli :
+   * il compare les montants sans tenir compte de la devise (20 CHF passe avant 25 000 Kz).
+   */
+  const lowest = pickStartingPrice(bookingRooms, currency);
+  const startingText = lowest
+    ? formatMoney(lowest.price, CURRENCIES[lowest.code])
+    : formatMoney(priceKz, startingPriceCurrency ?? undefined);
+  const startingNote =
+    currency === BASE_CURRENCY
+      ? null
+      : !lowest?.matches
+        ? tCurrency("noneAvailable", { currency })
+        : lowest.partial
+          ? tCurrency("someOnly", { currency })
+          : null;
 
   const stats = [1, 2, 3, 4].map((i) => ({
     value: i === 2 && receptionHours ? receptionHours : t(`stat${i}Value`),
@@ -292,12 +312,17 @@ export default function HeroSection({
                     className="font-serif"
                     sx={{ fontSize: { xs: "1.8rem", md: "2.2rem" }, lineHeight: 1, color: CREAM }}
                   >
-                    {formatMoney(priceKz, startingPriceCurrency ?? undefined)}
+                    {startingText}
                   </Typography>
                   <Typography variant="body2" sx={{ color: CREAM_MUTED }}>
                     {t("perNight")}
                   </Typography>
                 </Stack>
+                {startingNote ? (
+                  <Typography variant="body2" sx={{ mt: 1, maxWidth: 420, color: CREAM_MUTED }}>
+                    {startingNote}
+                  </Typography>
+                ) : null}
               </motion.div>
 
               <motion.div variants={item}>

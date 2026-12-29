@@ -7,6 +7,7 @@ import DocumentLang from "@/components/providers/DocumentLang";
 import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import { fetchEntityLocation } from "@/lib/api/location";
+import { fetchAvailableCurrencies } from "@/lib/api/pricings";
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
@@ -39,15 +40,15 @@ export default async function LocaleLayout({ children, params }) {
   setRequestLocale(locale);
   const messages = await getMessages();
   const timeZone = await getTimeZone();
-  const entityLocation = await fetchEntityLocation(locale);
+  const [entityLocation, currencies] = await Promise.all([
+    fetchEntityLocation(locale),
+    fetchAvailableCurrencies(),
+  ]);
 
   return (
-    <AppProviders locale={locale} messages={messages} timeZone={timeZone}>
+    <AppProviders locale={locale} messages={messages} timeZone={timeZone} currencies={currencies}>
       <DocumentLang locale={locale} />
-      <SiteHeader
-        partnerBadges={entityLocation?.partnerBadges ?? []}
-        airbnbHref={entityLocation?.airbnbHref ?? null}
-      />
+      <SiteHeader partnerBadges={entityLocation?.partnerBadges ?? []} />
       <main className="w-full max-w-full overflow-x-clip pt-16 md:pt-[76px]">
         {children}
       </main>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import {
@@ -27,10 +28,27 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { cardPadding, cardRadius } from "@/components/ui/GlassCard";
 import { EASE } from "@/components/ui/Reveal";
 import { homeRooms, roomDetailHref } from "@/lib/rooms";
-import { formatRoomPrice } from "@/lib/format";
+import { useRoomPricing } from "@/components/providers/CurrencyProvider";
 import { airbnbListingHref } from "@/lib/airbnb";
+import WhatsAppContactsDialog from "@/components/contact/WhatsAppContactsDialog";
 import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
-import { whatsappHref } from "@/lib/site";
+import {
+  resolveWhatsAppContacts,
+  whatsAppContactsWithPrefill,
+} from "@/lib/whatsappContacts";
+
+const ROOM_CARD_SECONDARY_BTN_SX = {
+  px: 2.25,
+  py: 0.75,
+  textTransform: "none",
+  fontWeight: 600,
+  color: "#f3ede2",
+  borderColor: "rgba(243,237,226,0.45)",
+  "&:hover": {
+    borderColor: "rgba(243,237,226,0.75)",
+    bgcolor: "rgba(243,237,226,0.08)",
+  },
+};
 
 function isAbsoluteUrl(src) {
   return /^https?:\/\//i.test(String(src ?? ""));
@@ -86,21 +104,21 @@ const ICONS = {
   wifi: WifiOutlinedIcon,
 };
 
-function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
+function RoomCard({
+  room,
+  index,
+  featured,
+  compact,
+  hasWhatsapp,
+  whatsappLabel,
+  onWhatsAppClick,
+}) {
   const t = useTranslations("home.rooms");
-  const tBooking = useTranslations("home.booking");
+  const roomPrice = useRoomPricing()(room);
   const reduce = useReducedMotion();
   const name = room.name ?? t("soonName");
 
-  const whatsappLink = whatsappHref(
-    tBooking("message", {
-      room: room.name ? tBooking("roomNamed", { name: room.name }) : tBooking("roomAny"),
-      checkIn: tBooking("undated"),
-      checkOut: tBooking("undated"),
-      guests: tBooking("guestsValue", { count: 2 }),
-    }),
-  );
-  const airbnbLink = airbnbListingHref(String(airbnbHref ?? "").trim());
+  const airbnbLink = airbnbListingHref(String(room.airbnbHref ?? "").trim());
   const detailHref = roomDetailHref(room);
 
   return (
@@ -239,8 +257,11 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
             transition: "transform 500ms cubic-bezier(.22,1,.36,1)",
           }}
         >
-          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-end", mb: 1.5 }}>
-            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0, flex: 1 }}>
+          <Stack
+            direction="row"
+            sx={{ flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", columnGap: 2, rowGap: 1, mb: 1.5 }}
+          >
+            <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", minWidth: 0, flex: "0 1 auto" }}>
               {room.logo ? (
                 <RoomEntityLogo
                   src={room.logo}
@@ -267,9 +288,9 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
               </Typography>
             </Stack>
             {!room.comingSoon ? (
-              <Box sx={{ textAlign: "right" }}>
+              <Box sx={{ textAlign: "right", ml: "auto", whiteSpace: "nowrap" }}>
                 <Typography className="font-serif" sx={{ fontSize: { xs: "1.5rem", md: "1.7rem" }, lineHeight: 1, color: "var(--gold-soft)" }}>
-                  {formatRoomPrice(room)}
+                  {roomPrice?.text}
                 </Typography>
                 <Typography variant="caption" sx={{ opacity: 0.75 }}>
                   {t("perNight")}
@@ -277,6 +298,12 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
               </Box>
             ) : null}
           </Stack>
+
+          {!room.comingSoon && roomPrice?.note ? (
+            <Typography variant="body2" sx={{ mt: -0.5, mb: 1.5, textAlign: "right" }}>
+              {roomPrice.note}
+            </Typography>
+          ) : null}
 
           <Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75, mb: 2 }}>
             {room.featureKeys.slice(0, compact ? 3 : 4).map((key) => {
@@ -310,49 +337,78 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
               spacing={1}
               sx={{ flexWrap: "wrap", alignItems: "center", pointerEvents: "auto" }}
             >
-              {detailHref ? (
+              {airbnbLink || detailHref ? (
+                airbnbLink ? (
+                  <Button
+                    component="a"
+                    href={airbnbLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="contained"
+                    color="primary"
+                    size="small"
+                    className="arrow-link"
+                    endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
+                    sx={{
+                      px: 2.75,
+                      py: 0.85,
+                      textTransform: "none",
+                      fontWeight: 700,
+                      boxShadow: "0 10px 28px -8px var(--primary-glow, rgba(0,0,0,0.35))",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {t("book")}
+                  </Button>
+                ) : (
+                  <Button
+                    component={Link}
+                    href={detailHref}
+                    variant="contained"
+                    color="primary"
+                    size="small"
+                    sx={{
+                      px: 2.75,
+                      py: 0.85,
+                      textTransform: "none",
+                      fontWeight: 700,
+                      boxShadow: "0 10px 28px -8px var(--primary-glow, rgba(0,0,0,0.35))",
+                    }}
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {t("book")}
+                  </Button>
+                )
+              ) : null}
+              {detailHref && airbnbLink ? (
                 <Button
                   component={Link}
                   href={detailHref}
-                  variant="contained"
-                  color="primary"
+                  variant="outlined"
+                  color="inherit"
                   size="small"
-                  sx={{ px: 2.25, textTransform: "none", fontWeight: 600 }}
+                  sx={ROOM_CARD_SECONDARY_BTN_SX}
+                  onClick={(e) => e.stopPropagation()}
                 >
                   {t("viewRoom")}
                 </Button>
               ) : null}
-              {airbnbLink ? (
+              {hasWhatsapp ? (
                 <Button
-                  component="a"
-                  href={airbnbLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant={detailHref ? "outlined" : "contained"}
-                  color="primary"
+                  type="button"
+                  variant="outlined"
+                  color="inherit"
                   size="small"
-                  className="arrow-link"
-                  endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
-                  sx={{ px: 2.25, textTransform: "none", fontWeight: 600 }}
-                  onClick={(e) => e.stopPropagation()}
+                  startIcon={<WhatsAppIcon />}
+                  sx={ROOM_CARD_SECONDARY_BTN_SX}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onWhatsAppClick(room);
+                  }}
                 >
-                  {tBooking("reserveAirbnb")}
+                  {whatsappLabel}
                 </Button>
               ) : null}
-              <Button
-                component="a"
-                href={whatsappLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="outlined"
-                color="primary"
-                size="small"
-                startIcon={<WhatsAppIcon />}
-                sx={{ px: 2.25, textTransform: "none", fontWeight: 600 }}
-                onClick={(e) => e.stopPropagation()}
-              >
-                {tBooking("submit")}
-              </Button>
             </Stack>
           ) : null}
         </Box>
@@ -376,13 +432,43 @@ function RoomCard({ room, index, featured, compact, airbnbHref = null }) {
   );
 }
 
+const roomCardWhatsAppProps = (hasWhatsapp, whatsappLabel, onWhatsAppClick) => ({
+  hasWhatsapp,
+  whatsappLabel,
+  onWhatsAppClick,
+});
+
 /**
- * @param {{ rooms?: typeof homeRooms, airbnbHref?: string|null }} props
+ * @param {{ rooms?: typeof homeRooms, location?: { footerWhatsAppContacts?: { id: string, label: string, href: string }[] }|null }} props
  */
-export default function RoomsSection({ rooms: roomsProp, airbnbHref = null }) {
+export default function RoomsSection({ rooms: roomsProp, location = null }) {
   const t = useTranslations("home.rooms");
+  const tBooking = useTranslations("home.booking");
+  const tFooter = useTranslations("footer");
+  const priceOf = useRoomPricing();
   const list = roomsProp?.length ? roomsProp : homeRooms;
   const [first, ...rest] = list;
+  const [whatsappDialogOpen, setWhatsappDialogOpen] = useState(false);
+  const [whatsappDialogContacts, setWhatsappDialogContacts] = useState([]);
+
+  const whatsappContacts = useMemo(() => resolveWhatsAppContacts(location), [location]);
+  const hasWhatsapp = whatsappContacts.length > 0;
+  const whatsappLabel = tFooter("whatsappLabel");
+
+  const openWhatsAppDialog = (room) => {
+    const request = tBooking("message", {
+      room: room?.name ? tBooking("roomNamed", { name: room.name }) : tBooking("roomAny"),
+      checkIn: tBooking("undated"),
+      checkOut: tBooking("undated"),
+      guests: tBooking("guestsValue", { count: 2 }),
+    });
+    const price = room ? priceOf(room)?.text : null;
+    const message = price ? `${request} ${tBooking("messagePrice", { price })}` : request;
+    setWhatsappDialogContacts(whatsAppContactsWithPrefill(whatsappContacts, message));
+    setWhatsappDialogOpen(true);
+  };
+
+  const waProps = roomCardWhatsAppProps(hasWhatsapp, whatsappLabel, openWhatsAppDialog);
 
   return (
     <Box component="section" id="rooms" className="section-anchor" sx={{ py: { xs: 10, md: 14 } }}>
@@ -397,24 +483,30 @@ export default function RoomsSection({ rooms: roomsProp, airbnbHref = null }) {
 
         <Grid container spacing={{ xs: 2.5, md: 3 }}>
           <Grid size={{ xs: 12, md: 7 }}>
-            <RoomCard room={first} index={0} featured airbnbHref={airbnbHref} />
+            <RoomCard room={first} index={0} featured {...waProps} />
           </Grid>
           <Grid size={{ xs: 12, md: 5 }}>
             <Grid container spacing={{ xs: 2.5, md: 3 }} sx={{ height: "100%" }}>
               {rest.slice(0, 2).map((room, i) => (
                 <Grid key={room.id} size={{ xs: 12, sm: 6, md: 12 }}>
-                  <RoomCard room={room} index={i + 1} compact airbnbHref={airbnbHref} />
+                  <RoomCard room={room} index={i + 1} compact {...waProps} />
                 </Grid>
               ))}
             </Grid>
           </Grid>
           {rest.slice(2).map((room, i) => (
             <Grid key={room.id} size={{ xs: 12, sm: 6 }}>
-              <RoomCard room={room} index={i + 3} airbnbHref={airbnbHref} />
+              <RoomCard room={room} index={i + 3} {...waProps} />
             </Grid>
           ))}
         </Grid>
       </Container>
+
+      <WhatsAppContactsDialog
+        open={whatsappDialogOpen}
+        onClose={() => setWhatsappDialogOpen(false)}
+        contacts={whatsappDialogContacts}
+      />
     </Box>
   );
 }

@@ -14,7 +14,6 @@
     "gallery": "Gallery",
     "rooms": "Rooms",
     "contact": "Contact",
-    "contactCta": "Book now",
     "roomsPage": "Rooms & rates",
     "menu": "Menu",
     "language": "Language",
@@ -67,11 +66,17 @@
       "anyRoom": "Any room",
       "reserveAirbnb": "Book",
       "submit": "Check availability",
-      "completeDatesHint": "Enter check-in and check-out dates to enable booking.",
+      "completeDatesHint": "Choose check-in and check-out (at least one night). Check-out is suggested automatically after check-in.",
       "message": "Hello DANDELA House, I would like to book {room} from {checkIn} to {checkOut} for {guests}. Is it available?",
       "roomAny": "a room",
       "roomNamed": "the {name} room",
-      "undated": "dates to be confirmed"
+      "undated": "dates to be confirmed",
+      "fromPrice": "From {price} / night",
+      "nightPrice": "{price} / night",
+      "stayTotal": "{count, plural, one {# night} other {# nights}}: {price}",
+      "messagePrice": "Price shown: {price} / night.",
+      "messageTotal": "Price shown: {price} for {count, plural, one {# night} other {# nights}}.",
+      "messageCurrency": "Preferred currency: {currency}."
     },
     "floorPlan": {
       "kicker": "Interactive plan",
@@ -259,6 +264,11 @@
         "courtyard": "Courtyard & garage",
         "outside": "House exterior",
         "corridor": "Corridors & shared spaces",
+        "entry": "Entrance",
+        "reception": "Reception",
+        "kitchen": "Kitchen",
+        "terrace": "Terrace",
+        "patio": "Patio",
         "room": "{name} room",
         "door": "{name} room"
       },
@@ -294,24 +304,7 @@
     },
     "reviews": {
       "kicker": "Guests say",
-      "title": "Stays that leave a mark",
-      "items": [
-        {
-          "name": "Adriana M.",
-          "origin": "Luanda · business trip",
-          "text": "Spotless room, quiet air conditioning and a closed garage for the rental car. Exactly what I needed for a week-long assignment."
-        },
-        {
-          "name": "Jean-Baptiste K.",
-          "origin": "Kinshasa · with family",
-          "text": "Warm welcome at reception, and the kitchenette changed everything with the kids. Quiet neighbourhood, we slept really well."
-        },
-        {
-          "name": "Sofia R.",
-          "origin": "Lisbon · extended stay",
-          "text": "Three weeks on site. Daily housekeeping, reassuring armed security and a terrace that's perfect for morning coffee."
-        }
-      ]
+      "title": "Stays that leave a mark"
     },
     "openingHours": {
       "everyDay": "Reception open every day, {hours}",
@@ -430,7 +423,22 @@
   "theme": {
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
+  },
+  "currency": {
+    "label": "Currency",
+    "onlyAvailable": "Only currency available for this room",
+    "notAvailable": "No {currency} rate for this room",
+    "someOnly": "Some rooms have no {currency} rate. Their price stays in Kz.",
+    "noneAvailable": "No {currency} rate yet",
+    "names": {
+      "AOA": "Kwanza",
+      "USD": "US dollar",
+      "EUR": "Euro",
+      "CHF": "Swiss franc"
+    }
   },
   "roomDetail": {
     "metaTitle": "{name} — DANDELA House",

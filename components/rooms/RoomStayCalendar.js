@@ -8,17 +8,11 @@ import { DayPicker } from "react-day-picker";
 import { enUS, fr, pt } from "react-day-picker/locale";
 import "react-day-picker/style.css";
 import GlassCard from "@/components/ui/GlassCard";
+import { localTodayIso } from "@/lib/bookingStayDates";
 import { stayOccupiesNight } from "@/lib/roomStayUtils";
 
 const LOCALE_MAP = { fr, pt, en: enUS };
 const NAV_SIZE = 42;
-
-function localIsoDate(date) {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, "0");
-  const d = String(date.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
 
 function LegendItem({ color, label }) {
   return (
@@ -46,7 +40,7 @@ export default function RoomStayCalendar({ roomUid = null, stays: initialStays =
   const locale = useLocale();
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
-  const today = useMemo(() => localIsoDate(new Date()), []);
+  const today = useMemo(() => localTodayIso(), []);
 
   const dayPickerLocale = LOCALE_MAP[locale] ?? fr;
 
@@ -55,16 +49,16 @@ export default function RoomStayCalendar({ roomUid = null, stays: initialStays =
   const freeText = theme.palette.mode === "dark" ? theme.palette.success.light : theme.palette.success.dark;
 
   const isBooked = (date) => {
-    const iso = localIsoDate(date);
+    const iso = localTodayIso(date);
     return stays.some((stay) => stayOccupiesNight(stay, iso));
   };
-  const isPast = (date) => localIsoDate(date) < today;
+  const isPast = (date) => localTodayIso(date) < today;
 
   const modifiers = {
     past: isPast,
     booked: (date) => !isPast(date) && isBooked(date),
     free: (date) => !isPast(date) && !isBooked(date),
-    today: (date) => localIsoDate(date) === today,
+    today: (date) => localTodayIso(date) === today,
   };
 
   return (

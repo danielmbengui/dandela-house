@@ -3,16 +3,20 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { Box, Button, Stack, Typography } from "@mui/material";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import {
   CONSENT,
   clearLocaleCookieClient,
+  clearStoredCurrencyClient,
   clearStoredThemeClient,
   readConsentClient,
+  storeCurrencyClient,
   writeConsentClient,
 } from "@/lib/preferences";
+import { BASE_CURRENCY } from "@/lib/currencies";
+import { useCurrency } from "./CurrencyProvider";
 import { useThemeMode } from "./ThemeModeProvider";
 
 export default function PreferencesConsent() {
@@ -20,8 +24,8 @@ export default function PreferencesConsent() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
-  const locale = useLocale();
   const { setMode, setPreferencesPersistence } = useThemeMode();
+  const { currency, setCurrency } = useCurrency();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -31,20 +35,18 @@ export default function PreferencesConsent() {
       return;
     }
     if (consent === CONSENT.rejected) {
+      // Refus = rien d’enregistré. La langue (URL) et le thème choisis pendant la visite restent libres.
       setPreferencesPersistence(false);
       clearStoredThemeClient();
       clearLocaleCookieClient();
-      setMode("light");
-      if (locale !== routing.defaultLocale) {
-        router.replace({ pathname, params }, { locale: routing.defaultLocale });
-      }
       return;
     }
     setVisible(true);
-  }, [setMode, setPreferencesPersistence]);
+  }, [setPreferencesPersistence]);
 
   const accept = () => {
     writeConsentClient(CONSENT.accepted);
+    storeCurrencyClient(currency);
     setPreferencesPersistence(true);
     setVisible(false);
   };
@@ -54,6 +56,8 @@ export default function PreferencesConsent() {
     setPreferencesPersistence(false);
     clearStoredThemeClient();
     clearLocaleCookieClient();
+    clearStoredCurrencyClient();
+    setCurrency(BASE_CURRENCY);
     setMode("light");
     setVisible(false);
     router.replace({ pathname, params }, { locale: routing.defaultLocale });

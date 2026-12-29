@@ -14,6 +14,9 @@
     "remotion:render:16x9:en": "remotion render DandelaPresentation-EN-16x9 out/remotion/dandela-en-16x9.mp4 --codec=h264",
     "remotion:render:site-videos": "npm run remotion:render:16x9 && npm run remotion:render:16x9:pt && npm run remotion:render:16x9:en && cp -f out/remotion/dandela-fr-16x9.mp4 public/videos/dandela-remotion-fr.mp4 && cp -f out/remotion/dandela-pt-16x9.mp4 public/videos/dandela-remotion-pt.mp4 && cp -f out/remotion/dandela-en-16x9.mp4 public/videos/dandela-remotion-en.mp4",
     "remotion:render:1x1": "remotion render DandelaPresentation-FR-1x1 out/remotion/dandela-fr-1x1.mp4 --codec=h264",
+    "remotion:render:rooms:pt": "remotion render DandelaRooms-PT-9x16 out/remotion/dandela-chambres-pt-9x16.mp4 --codec=h264 --crf=20",
+    "remotion:render:rooms:fr": "remotion render DandelaRooms-FR-9x16 out/remotion/dandela-chambres-fr-9x16.mp4 --codec=h264 --crf=20",
+    "remotion:render:rooms:en": "remotion render DandelaRooms-EN-9x16 out/remotion/dandela-chambres-en-9x16.mp4 --codec=h264 --crf=20",
     "remotion:render:all": "npm run remotion:render && npm run remotion:render:16x9 && npm run remotion:render:1x1"
   },
   "dependencies": {

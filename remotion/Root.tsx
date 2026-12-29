@@ -12,6 +12,8 @@ import {
 import { VIDEO_FORMATS, type VideoFormatId } from "./dandela/config/formats";
 import { FPS, TOTAL_DURATION_SECONDS, TOTAL_FRAMES } from "./dandela/config/timing";
 import type { PresentationLocale } from "./dandela/config/presentation.types";
+import { RoomsFilm } from "./rooms/RoomsFilm";
+import { FILM, FILM_FRAMES, FILM_LOCALES } from "./rooms/roomsFilm.config";
 
 const CompositionForLocaleFormat: React.FC<{
   locale: PresentationLocale;
@@ -45,6 +47,18 @@ export const RemotionRoot: React.FC = () => {
           />
         )),
       )}
+      {FILM_LOCALES.map((locale) => (
+        <Composition
+          key={`rooms-${locale}`}
+          id={`DandelaRooms-${locale.toUpperCase()}-9x16`}
+          component={RoomsFilm}
+          durationInFrames={FILM_FRAMES}
+          fps={FILM.fps}
+          width={FILM.width}
+          height={FILM.height}
+          defaultProps={{ locale }}
+        />
+      ))}
     </>
   );
 };
