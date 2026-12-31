@@ -65,6 +65,8 @@
       "room": "Quarto",
       "anyRoom": "Qualquer",
       "reserveAirbnb": "Reservar",
+      "reserveOnAirbnb": "Reservar no Airbnb",
+      "reserveOnBookingCom": "Reservar no Booking.com",
       "submit": "Pedir disponibilidade",
       "completeDatesHint": "Escolha a data de partida (mínimo uma noite após a chegada).",
       "checkOutNeedsCheckIn": "Escolha primeiro a data de chegada.",

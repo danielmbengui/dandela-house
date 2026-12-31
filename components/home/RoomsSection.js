@@ -21,7 +21,6 @@ import WifiOutlinedIcon from "@mui/icons-material/WifiOutlined";
 import BalconyOutlinedIcon from "@mui/icons-material/BalconyOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -29,7 +28,7 @@ import { cardPadding, cardRadius } from "@/components/ui/GlassCard";
 import { EASE } from "@/components/ui/Reveal";
 import { homeRooms, roomDetailHref } from "@/lib/rooms";
 import { useRoomPricing } from "@/components/providers/CurrencyProvider";
-import { airbnbListingHref } from "@/lib/airbnb";
+import PlatformReserveButtons from "@/components/booking/PlatformReserveButtons";
 import WhatsAppContactsDialog from "@/components/contact/WhatsAppContactsDialog";
 import RoomEntityLogo from "@/components/brand/RoomEntityLogo";
 import {
@@ -118,8 +117,10 @@ function RoomCard({
   const reduce = useReducedMotion();
   const name = room.name ?? t("soonName");
 
-  const airbnbLink = airbnbListingHref(String(room.airbnbHref ?? "").trim());
   const detailHref = roomDetailHref(room);
+  const hasPlatformReserve = Boolean(
+    String(room.airbnbHref ?? "").trim() || String(room.bookingComHref ?? "").trim(),
+  );
 
   return (
     <motion.article
@@ -332,66 +333,26 @@ function RoomCard({
           </Stack>
 
           {!room.comingSoon ? (
-            <Stack
-              direction="row"
-              spacing={1}
-              sx={{ flexWrap: "wrap", alignItems: "center", pointerEvents: "auto" }}
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 1,
+                alignItems: "stretch",
+                width: "100%",
+                pointerEvents: "auto",
+              }}
+              onClick={(e) => e.stopPropagation()}
             >
-              {airbnbLink || detailHref ? (
-                airbnbLink ? (
-                  <Button
-                    component="a"
-                    href={airbnbLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="contained"
-                    color="primary"
-                    size="small"
-                    className="arrow-link"
-                    endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
-                    sx={{
-                      px: 2.75,
-                      py: 0.85,
-                      textTransform: "none",
-                      fontWeight: 700,
-                      boxShadow: "0 10px 28px -8px var(--primary-glow, rgba(0,0,0,0.35))",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {t("book")}
-                  </Button>
-                ) : (
-                  <Button
-                    component={Link}
-                    href={detailHref}
-                    variant="contained"
-                    color="primary"
-                    size="small"
-                    sx={{
-                      px: 2.75,
-                      py: 0.85,
-                      textTransform: "none",
-                      fontWeight: 700,
-                      boxShadow: "0 10px 28px -8px var(--primary-glow, rgba(0,0,0,0.35))",
-                    }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {t("book")}
-                  </Button>
-                )
-              ) : null}
-              {detailHref && airbnbLink ? (
-                <Button
-                  component={Link}
-                  href={detailHref}
-                  variant="outlined"
-                  color="inherit"
+              {hasPlatformReserve ? (
+                <PlatformReserveButtons
+                  airbnbHref={room.airbnbHref}
+                  bookingComHref={room.bookingComHref}
                   size="small"
-                  sx={ROOM_CARD_SECONDARY_BTN_SX}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  {t("viewRoom")}
-                </Button>
+                  direction="row"
+                  wrap
+                  sx={{ flex: "1 1 auto", minWidth: 0 }}
+                />
               ) : null}
               {hasWhatsapp ? (
                 <Button
@@ -400,16 +361,18 @@ function RoomCard({
                   color="inherit"
                   size="small"
                   startIcon={<WhatsAppIcon />}
-                  sx={ROOM_CARD_SECONDARY_BTN_SX}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onWhatsAppClick(room);
+                  sx={{
+                    ...ROOM_CARD_SECONDARY_BTN_SX,
+                    flex: "1 1 auto",
+                    minWidth: "min(100%, 10.25rem)",
+                    maxWidth: "100%",
                   }}
+                  onClick={() => onWhatsAppClick(room)}
                 >
                   {whatsappLabel}
                 </Button>
               ) : null}
-            </Stack>
+            </Box>
           ) : null}
         </Box>
 

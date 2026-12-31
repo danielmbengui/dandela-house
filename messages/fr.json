@@ -65,6 +65,8 @@
       "room": "Chambre",
       "anyRoom": "Peu importe",
       "reserveAirbnb": "Réserver",
+      "reserveOnAirbnb": "Réserver sur Airbnb",
+      "reserveOnBookingCom": "Réserver sur Booking.com",
       "submit": "Demander la disponibilité",
       "completeDatesHint": "Choisissez la date de départ (au moins une nuit après l’arrivée).",
       "checkOutNeedsCheckIn": "Choisissez d’abord la date d’arrivée.",

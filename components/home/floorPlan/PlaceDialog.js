@@ -2,13 +2,12 @@
 
 import Image from "next/image";
 import { Box, Button, Chip, Dialog, DialogContent, IconButton, Stack, Typography } from "@mui/material";
-import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useRoomPricing } from "@/components/providers/CurrencyProvider";
-import { airbnbListingHref } from "@/lib/airbnb";
+import PlatformReserveButtons from "@/components/booking/PlatformReserveButtons";
 import { dbZoneI18nKey } from "@/lib/floorPlan";
 import { roomDetailHref } from "@/lib/rooms";
 import { whatsappHref } from "@/lib/site";
@@ -73,7 +72,9 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
   const coverSrc = placeCoverSrc(data);
 
   const roomPrice = bookable ? priceOf(data) : null;
-  const airbnbLink = bookable ? airbnbListingHref(data.airbnbHref) : "";
+  const hasPlatformReserve = bookable
+    ? Boolean(String(data.airbnbHref ?? "").trim() || String(data.bookingComHref ?? "").trim())
+    : false;
   const whatsappLink = bookable
     ? whatsappHref(
         [
@@ -188,25 +189,31 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
                 ))}
               </Stack>
 
-              {/* Réserver : annonce Airbnb de la chambre (sinon maison, puis société), à défaut WhatsApp. */}
               <Stack spacing={1} sx={{ mt: 0.5 }}>
-                <Button
-                  component="a"
-                  href={airbnbLink || whatsappLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  variant="contained"
-                  color="primary"
-                  size="large"
-                  fullWidth
-                  className={airbnbLink ? "arrow-link" : undefined}
-                  startIcon={airbnbLink ? null : <WhatsAppIcon />}
-                  endIcon={airbnbLink ? <ArrowOutwardIcon className="arrow" /> : null}
-                  sx={{ textTransform: "none", fontWeight: 700 }}
-                >
-                  {tRooms("book")}
-                </Button>
-                {detailHref || airbnbLink ? (
+                {hasPlatformReserve ? (
+                  <PlatformReserveButtons
+                    airbnbHref={data.airbnbHref}
+                    bookingComHref={data.bookingComHref}
+                    size="large"
+                    fullWidth
+                  />
+                ) : (
+                  <Button
+                    component="a"
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="contained"
+                    color="primary"
+                    size="large"
+                    fullWidth
+                    startIcon={<WhatsAppIcon />}
+                    sx={{ textTransform: "none", fontWeight: 700 }}
+                  >
+                    {tRooms("book")}
+                  </Button>
+                )}
+                {detailHref || whatsappLink ? (
                   <Stack direction="row" sx={{ gap: 1 }}>
                     {detailHref ? (
                       <Button
@@ -220,7 +227,7 @@ export default function PlaceDialog({ open, onClose, place, kicker = "" }) {
                         {tRooms("viewRoom")}
                       </Button>
                     ) : null}
-                    {airbnbLink ? (
+                    {hasPlatformReserve && whatsappLink ? (
                       <Button
                         component="a"
                         href={whatsappLink}

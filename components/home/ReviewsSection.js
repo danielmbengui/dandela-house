@@ -1,15 +1,33 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { Box, Button, Container, Stack, Typography } from "@mui/material";
-import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
+import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 import EquipmentIcon from "@/components/rooms/EquipmentIcon";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
-import { airbnbListingHref } from "@/lib/airbnb";
-import { roomDetailHref } from "@/lib/rooms";
+import PlatformReserveButtons from "@/components/booking/PlatformReserveButtons";
+import WhatsAppContactsDialog from "@/components/contact/WhatsAppContactsDialog";
+import { useRoomPricing } from "@/components/providers/CurrencyProvider";
 import { normalizeEquipCode } from "@/lib/roomEquipments";
+import {
+  resolveWhatsAppContacts,
+  whatsAppContactsWithPrefill,
+} from "@/lib/whatsappContacts";
+
+const ROOM_CARD_SECONDARY_BTN_SX = {
+  px: 2.25,
+  py: 0.75,
+  textTransform: "none",
+  fontWeight: 600,
+  color: "#f3ede2",
+  borderColor: "rgba(243,237,226,0.45)",
+  "&:hover": {
+    borderColor: "rgba(243,237,226,0.75)",
+    bgcolor: "rgba(243,237,226,0.08)",
+  },
+};
 
 function scrollTrackSx(roomCount) {
   return {
@@ -46,15 +64,6 @@ const SCROLL_CARD_SX = {
   maxWidth: { md: 380 },
 };
 
-const BTN_BASE = {
-  width: "100%",
-  textTransform: "none",
-  borderRadius: "12px",
-  fontSize: "0.875rem",
-  lineHeight: 1.25,
-  minHeight: 42,
-};
-
 const FEATURED_GRID_SX = {
   display: "grid",
   gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
@@ -88,16 +97,17 @@ const FEATURED_CHIP_SX = {
  *     name: string,
  *     cover?: string,
  *     airbnbHref?: string|null,
+ *     bookingComHref?: string|null,
  *     hasBalcony?: boolean,
  *     featuredEquipment: { code?: string, featureKey?: string|null, name?: string }[],
  *   },
  * }} props
  */
-function RoomShowcaseCard({ room }) {
-  const tRooms = useTranslations("home.rooms");
+function RoomShowcaseCard({ room, hasWhatsapp, whatsappLabel, onWhatsAppClick }) {
   const tEquipCodes = useTranslations("roomDetail.equipment.codes");
-  const detailHref = roomDetailHref(room);
-  const airbnbLink = airbnbListingHref(String(room.airbnbHref ?? "").trim());
+  const hasPlatformReserve = Boolean(
+    String(room.airbnbHref ?? "").trim() || String(room.bookingComHref ?? "").trim(),
+  );
   const featured = room.featuredEquipment ?? [];
 
   const equipmentLabel = (item) => {
@@ -202,47 +212,26 @@ function RoomShowcaseCard({ room }) {
         </Box>
 
         <Stack spacing={0.75} sx={{ width: "100%", mt: "auto" }}>
-          {airbnbLink ? (
-            <Button
-              component="a"
-              href={airbnbLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="contained"
-              color="primary"
+          {hasPlatformReserve ? (
+            <PlatformReserveButtons
+              airbnbHref={room.airbnbHref}
+              bookingComHref={room.bookingComHref}
               size="medium"
-              className="arrow-link"
-              endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 16 }} />}
-              sx={{
-                ...BTN_BASE,
-                fontWeight: 700,
-                py: 1.05,
-                boxShadow: "0 10px 28px -10px var(--primary-glow, rgba(0,0,0,0.35))",
-              }}
-            >
-              {tRooms("book")}
-            </Button>
+              fullWidth
+            />
           ) : null}
-          {detailHref ? (
+          {hasWhatsapp ? (
             <Button
-              component={Link}
-              href={detailHref}
+              type="button"
               variant="outlined"
               color="inherit"
               size="medium"
-              sx={{
-                ...BTN_BASE,
-                fontWeight: 600,
-                py: 0.95,
-                borderColor: "var(--border-strong)",
-                color: "var(--text)",
-                "&:hover": {
-                  borderColor: "var(--primary)",
-                  bgcolor: "var(--primary-glow)",
-                },
-              }}
+              fullWidth
+              startIcon={<WhatsAppIcon />}
+              sx={ROOM_CARD_SECONDARY_BTN_SX}
+              onClick={() => onWhatsAppClick(room)}
             >
-              {tRooms("viewRoom")}
+              {whatsappLabel}
             </Button>
           ) : null}
         </Stack>
@@ -251,10 +240,32 @@ function RoomShowcaseCard({ room }) {
   );
 }
 
-/** @param {{ roomCards?: Array<{ id: string, name: string, featuredEquipment?: unknown[] }> }} props */
-export default function ReviewsSection({ roomCards = [] }) {
+/** @param {{ roomCards?: Array<{ id: string, name: string, featuredEquipment?: unknown[] }>, location?: object|null }} props */
+export default function ReviewsSection({ roomCards = [], location = null }) {
   const t = useTranslations("home.reviews");
+  const tBooking = useTranslations("home.booking");
+  const tFooter = useTranslations("footer");
+  const priceOf = useRoomPricing();
   const rooms = Array.isArray(roomCards) ? roomCards : [];
+  const [whatsappDialogOpen, setWhatsappDialogOpen] = useState(false);
+  const [whatsappDialogContacts, setWhatsappDialogContacts] = useState([]);
+
+  const whatsappContacts = useMemo(() => resolveWhatsAppContacts(location), [location]);
+  const hasWhatsapp = whatsappContacts.length > 0;
+  const whatsappLabel = tFooter("whatsappLabel");
+
+  const openWhatsAppDialog = (room) => {
+    const request = tBooking("message", {
+      room: room?.name ? tBooking("roomNamed", { name: room.name }) : tBooking("roomAny"),
+      checkIn: tBooking("undated"),
+      checkOut: tBooking("undated"),
+      guests: tBooking("guestsValue", { count: 2 }),
+    });
+    const price = room ? priceOf(room)?.text : null;
+    const message = price ? `${request} ${tBooking("messagePrice", { price })}` : request;
+    setWhatsappDialogContacts(whatsAppContactsWithPrefill(whatsappContacts, message));
+    setWhatsappDialogOpen(true);
+  };
 
   if (!rooms.length) {
     return null;
@@ -267,11 +278,22 @@ export default function ReviewsSection({ roomCards = [] }) {
         <Box sx={scrollTrackSx(rooms.length)}>
           {rooms.map((room) => (
             <Box key={room.id} sx={SCROLL_CARD_SX}>
-              <RoomShowcaseCard room={room} />
+              <RoomShowcaseCard
+                room={room}
+                hasWhatsapp={hasWhatsapp}
+                whatsappLabel={whatsappLabel}
+                onWhatsAppClick={openWhatsAppDialog}
+              />
             </Box>
           ))}
         </Box>
       </Container>
+
+      <WhatsAppContactsDialog
+        open={whatsappDialogOpen}
+        onClose={() => setWhatsappDialogOpen(false)}
+        contacts={whatsappDialogContacts}
+      />
     </Box>
   );
 }

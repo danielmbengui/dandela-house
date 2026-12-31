@@ -10,7 +10,7 @@ import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
 import WhatsAppContactsDialog from "@/components/contact/WhatsAppContactsDialog";
 import Reveal from "@/components/ui/Reveal";
-import { airbnbListingHref } from "@/lib/airbnb";
+import PlatformReserveButtons from "@/components/booking/PlatformReserveButtons";
 import { SITE } from "@/lib/site";
 import { resolveWhatsAppContacts } from "@/lib/whatsappContacts";
 import MulticaixaComingSoon from "@/components/payments/MulticaixaComingSoon";
@@ -20,13 +20,12 @@ const CREAM = "#f3ede2";
 
 /**
  * @param {{
- *   location?: { placeName?: string, addressLine?: string, addressLines?: string[], country?: { code: string, name: string, flag: string }|null, mapsHref?: string, mapsEmbedSrc?: string, phones?: { display: string, e164: string }[], email?: string, airbnbHref?: string|null, footerWhatsAppContacts?: { id: string, label: string, href: string }[] }|null,
+ *   location?: { placeName?: string, addressLine?: string, addressLines?: string[], country?: { code: string, name: string, flag: string }|null, mapsHref?: string, mapsEmbedSrc?: string, phones?: { display: string, e164: string }[], email?: string, airbnbHref?: string|null, bookingComHref?: string|null, footerWhatsAppContacts?: { id: string, label: string, href: string }[] }|null,
  *   receptionHoursLine?: string|null,
  * }} props
  */
 export default function BookingCtaSection({ location = null, receptionHoursLine = null }) {
   const t = useTranslations("home.cta");
-  const tBooking = useTranslations("home.booking");
   const tFooter = useTranslations("footer");
   const tLoc = useTranslations("home.location");
   const [whatsappDialogOpen, setWhatsappDialogOpen] = useState(false);
@@ -35,12 +34,11 @@ export default function BookingCtaSection({ location = null, receptionHoursLine 
   const mapsEmbedSrc = location?.mapsEmbedSrc?.trim() || SITE.mapsEmbedSrc;
   const mapsHref = location?.mapsHref?.trim() || SITE.mapsHref;
   const email = location?.email?.trim() || SITE.email;
-  const airbnbLink = useMemo(
-    () => airbnbListingHref(String(location?.airbnbHref ?? "").trim()),
-    [location?.airbnbHref],
-  );
   const whatsappContacts = useMemo(() => resolveWhatsAppContacts(location), [location]);
   const hasWhatsapp = whatsappContacts.length > 0;
+  const hasPlatformReserve = Boolean(
+    String(location?.airbnbHref ?? "").trim() || String(location?.bookingComHref ?? "").trim(),
+  );
   const hoursLine = receptionHoursLine?.trim() || t("hours");
   return (
     <Box component="section" id="contact" className="section-anchor" sx={{ py: { xs: 6, md: 10 } }}>
@@ -178,32 +176,23 @@ export default function BookingCtaSection({ location = null, receptionHoursLine 
               </Typography>
 
               <Stack
-                direction={{ xs: "column", sm: "row" }}
                 spacing={1.5}
-                sx={{ justifyContent: "center", alignItems: "center", flexWrap: "wrap" }}
+                sx={{ alignItems: "center", width: "100%", maxWidth: 480, mx: "auto" }}
               >
-                {airbnbLink ? (
-                  <Button
-                    component="a"
-                    href={airbnbLink}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    variant="contained"
-                    color="primary"
-                    size="large"
-                    className="arrow-link"
-                    endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: 18 }} />}
-                    sx={{ px: 3, py: 1.4, textTransform: "none", fontWeight: 600 }}
-                  >
-                    {tBooking("reserveAirbnb")}
-                  </Button>
-                ) : null}
+                <PlatformReserveButtons
+                  airbnbHref={location?.airbnbHref}
+                  bookingComHref={location?.bookingComHref}
+                  size="large"
+                  fullWidth
+                  direction="column"
+                />
                 {hasWhatsapp ? (
                   <Button
                     type="button"
-                    variant={airbnbLink ? "outlined" : "contained"}
-                    color={airbnbLink ? "inherit" : "primary"}
+                    variant={hasPlatformReserve ? "outlined" : "contained"}
+                    color={hasPlatformReserve ? "inherit" : "primary"}
                     size="large"
+                    fullWidth
                     startIcon={<WhatsAppIcon />}
                     onClick={() => setWhatsappDialogOpen(true)}
                     sx={{
@@ -211,7 +200,7 @@ export default function BookingCtaSection({ location = null, receptionHoursLine 
                       py: 1.4,
                       textTransform: "none",
                       fontWeight: 600,
-                      ...(airbnbLink
+                      ...(hasPlatformReserve
                         ? {
                             color: CREAM,
                             borderColor: "rgba(243,237,226,0.35)",

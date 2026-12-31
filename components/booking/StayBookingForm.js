@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Box, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import { cardRadius } from "@/components/ui/GlassCard";
 import { useTranslations } from "next-intl";
 import ChildrenAgeInfo from "@/components/booking/ChildrenAgeInfo";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
@@ -24,6 +25,7 @@ import { BASE_CURRENCY, CURRENCIES, pickStartingPrice } from "@/lib/currencies";
 import { formatMoney } from "@/lib/format";
 import { fetchRoomStaysClient } from "@/lib/bookingFetchAvailability";
 import { homeRooms } from "@/lib/rooms";
+import PlatformReserveButtons from "@/components/booking/PlatformReserveButtons";
 import { calendarExclusiveEndIso, roomAvailableForStay } from "@/lib/roomStayUtils";
 
 const fieldSx = {
@@ -61,6 +63,7 @@ const guestFieldSx = {
  *   roomId?: string,
  *   roomMessage?: string,
  *   airbnbHref?: string|null,
+ *   bookingComHref?: string|null,
  *   showHeader?: boolean,
  *   title?: string,
  *   subtitle?: string,
@@ -73,7 +76,8 @@ export default function StayBookingForm({
   rooms: roomsProp,
   roomId = "any",
   roomMessage: _roomMessage,
-  airbnbHref: _airbnbHref = null,
+  airbnbHref = null,
+  bookingComHref = null,
   showHeader = true,
   title,
   subtitle,
@@ -284,6 +288,20 @@ export default function StayBookingForm({
   const headerTitle = title ?? t("title");
   const headerSubtitle = subtitle ?? t("subtitle");
 
+  const staySearch = canSubmit
+    ? { checkIn, checkOut, adults, children, babies }
+    : null;
+
+  const platformHrefsForRoom = (room) => {
+    if (roomId && roomId !== "any") {
+      return { airbnbHref, bookingComHref };
+    }
+    return {
+      airbnbHref: room.airbnbHref,
+      bookingComHref: room.bookingComHref,
+    };
+  };
+
   const fieldsBlock = (
     <Stack sx={{ flex: 1, gap: 1.5, minWidth: 0 }}>
       <Stack direction={{ xs: "column", sm: "row" }} sx={{ flexWrap: "wrap", gap: 1.5 }}>
@@ -392,18 +410,53 @@ export default function StayBookingForm({
             </Typography>
           ) : null}
           {availabilityState === "ready" ? (
-            <Stack spacing={1}>
-              <Typography sx={{ fontWeight: 600, color: "var(--font-color)" }}>
-                {t("roomsAvailableTitle", { count: availableRoomsList.length })}
-              </Typography>
+            <Stack spacing={1.25}>
               {availableRoomsList.length ? (
-                <Typography
-                  component="p"
-                  variant="body2"
-                  sx={{ color: "var(--text-muted)", lineHeight: 1.55 }}
-                >
-                  {availableRoomsList.map((r) => r.name).join(" · ")}
-                </Typography>
+                <>
+                  <Typography sx={{ fontWeight: 600, color: "var(--font-color)" }}>
+                    {t("roomsAvailableTitle", { count: availableRoomsList.length })}
+                  </Typography>
+                  <Stack spacing={1}>
+                    {availableRoomsList.map((room) => {
+                      const links = platformHrefsForRoom(room);
+                      const hasLinks =
+                        String(links.airbnbHref ?? "").trim() ||
+                        String(links.bookingComHref ?? "").trim();
+                      return (
+                        <Box
+                          key={room.id}
+                          sx={{
+                            p: 1.25,
+                            borderRadius: cardRadius,
+                            border: "1px solid var(--border)",
+                            bgcolor: "var(--surface)",
+                          }}
+                        >
+                          <Typography
+                            sx={{
+                              fontWeight: 600,
+                              fontSize: "0.95rem",
+                              color: "var(--font-color)",
+                              mb: hasLinks ? 1 : 0,
+                            }}
+                          >
+                            {room.name}
+                          </Typography>
+                          {hasLinks ? (
+                            <PlatformReserveButtons
+                              airbnbHref={links.airbnbHref}
+                              bookingComHref={links.bookingComHref}
+                              staySearch={staySearch}
+                              size="small"
+                              fullWidth
+                              direction="row"
+                            />
+                          ) : null}
+                        </Box>
+                      );
+                    })}
+                  </Stack>
+                </>
               ) : (
                 <Typography variant="body2" sx={{ color: "var(--primary)" }}>
                   {t("noRoomsAvailable")}

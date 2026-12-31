@@ -90,6 +90,7 @@ export default async function HomePage() {
         receptionHours={heroReceptionHours}
         bookingRooms={roomsForHome}
         airbnbHref={entityLocation?.airbnbHref ?? null}
+        bookingComHref={entityLocation?.bookingComHref ?? null}
       />
       <MarqueeStrip items={marqueeItems} />
       <FloorPlanSection
@@ -103,7 +104,7 @@ export default async function HomePage() {
       <ExperienceSection entryImageSrc={WEBSITE_ENTRY_IMAGE_SRC} />
       <GallerySection images={galleryImages} />
       <LocationSection location={entityLocation} />
-      <ReviewsSection roomCards={roomShowcaseCards} />
+      <ReviewsSection roomCards={roomShowcaseCards} location={entityLocation} />
       <FaqSection />
       <BookingCtaSection location={entityLocation} />
     </div>

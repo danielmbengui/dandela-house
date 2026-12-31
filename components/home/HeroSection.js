@@ -123,6 +123,7 @@ export default function HeroSection({
   receptionHours = null,
   bookingRooms = null,
   airbnbHref = null,
+  bookingComHref = null,
 }) {
   const t = useTranslations("home.hero");
   const tVideo = useTranslations("home.video");
@@ -434,7 +435,11 @@ export default function HeroSection({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, ease: EASE, delay: 1 }}
         >
-          <QuickBooking rooms={bookingRooms ?? undefined} airbnbHref={airbnbHref} />
+          <QuickBooking
+            rooms={bookingRooms ?? undefined}
+            airbnbHref={airbnbHref}
+            bookingComHref={bookingComHref}
+          />
         </motion.div>
       </Container>
     </>

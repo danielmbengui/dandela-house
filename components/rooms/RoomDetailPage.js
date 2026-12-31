@@ -213,6 +213,7 @@ function capacityLine(room, t) {
  *   room: NonNullable<Awaited<ReturnType<typeof import("@/lib/api/rooms").fetchRoomByUid>>>,
  *   stayBlocks?: import("@/lib/roomStayUtils").RoomStayBlock[],
  *   airbnbHref?: string|null,
+ *   bookingComHref?: string|null,
  *   homeRooms?: object[],
  *   floorPlanCommons?: object[],
  *   floorPlanServices?: object[],
@@ -224,6 +225,7 @@ export default function RoomDetailPage({
   room: initialRoom,
   stayBlocks: initialStayBlocks = [],
   airbnbHref = null,
+  bookingComHref = null,
   homeRooms = [],
   floorPlanCommons = [],
   floorPlanServices = [],
@@ -654,6 +656,7 @@ export default function RoomDetailPage({
                       roomId={room.id}
                       roomMessage={tBooking("roomNamed", { name: room.name })}
                       airbnbHref={airbnbHref}
+                      bookingComHref={bookingComHref}
                       title={t("bookingTitle")}
                       subtitle={t("bookingSubtitle")}
                       sx={{ width: "100%" }}

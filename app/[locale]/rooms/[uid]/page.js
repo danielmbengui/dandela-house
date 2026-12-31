@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import RoomDetailPage from "@/components/rooms/RoomDetailPage";
-import { resolveRoomAirbnbHref } from "@/lib/api/entityContacts";
+import { resolveRoomAirbnbHref, resolveRoomBookingComHref } from "@/lib/api/entityContacts";
 import { fetchEntityLocation } from "@/lib/api/location";
 import { fetchEntityRulesForRoom } from "@/lib/api/entityRules";
 import { houseEntityUid } from "@/lib/api/config";
@@ -61,7 +61,7 @@ export default async function Page({ params }) {
   const year = new Date().getFullYear();
   const stayRange = { from: `${year}-01-01`, to: `${year + 2}-12-31` };
 
-  const [stayBlocks, entityRules, entityLocation, homeRooms, floorPlanCommons, floorPlanServices, floorPlan, airbnbHref] =
+  const [stayBlocks, entityRules, entityLocation, homeRooms, floorPlanCommons, floorPlanServices, floorPlan, airbnbHref, bookingComHref] =
     await Promise.all([
       fetchRoomStayBlocks(roomUid, stayRange).catch(() => []),
       fetchEntityRulesForRoom(roomUid, room.uidParent ?? houseEntityUid()).catch(() => []),
@@ -71,6 +71,7 @@ export default async function Page({ params }) {
       fetchHouseServicePlaces(),
       fetchHouseFloorPlan(),
       resolveRoomAirbnbHref(roomUid),
+      resolveRoomBookingComHref(roomUid),
     ]);
 
   return (
@@ -79,6 +80,7 @@ export default async function Page({ params }) {
       stayBlocks={stayBlocks}
       entityRules={entityRules}
       airbnbHref={airbnbHref}
+      bookingComHref={bookingComHref}
       homeRooms={homeRooms}
       floorPlanCommons={floorPlanCommons}
       floorPlanServices={floorPlanServices}
