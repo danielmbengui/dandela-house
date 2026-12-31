@@ -218,6 +218,7 @@ function RoomShowcaseCard({ room, hasWhatsapp, whatsappLabel, onWhatsAppClick })
               bookingComHref={room.bookingComHref}
               size="medium"
               fullWidth
+              shortLabels
             />
           ) : null}
           {hasWhatsapp ? (

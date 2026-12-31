@@ -8,6 +8,7 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import LocalHospitalOutlinedIcon from "@mui/icons-material/LocalHospitalOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
+import LuandaMap from "@/components/home/LuandaMap";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
@@ -20,95 +21,6 @@ const POINTS = [
   { key: "market", Icon: StorefrontOutlinedIcon },
   { key: "hospital", Icon: LocalHospitalOutlinedIcon },
 ];
-
-/** Repère graphique : cercles concentriques + point doré (pas une carte). */
-function Compass({ label = "Sapù" }) {
-  return (
-    <Box
-      aria-hidden
-      sx={{
-        position: "relative",
-        aspectRatio: "1",
-        width: "100%",
-        maxWidth: 420,
-        mx: "auto",
-        borderRadius: "50%",
-        border: "1px solid var(--border)",
-        display: "grid",
-        placeItems: "center",
-        background:
-          "radial-gradient(circle at 50% 50%, var(--gold-glow) 0%, transparent 60%)",
-      }}
-    >
-      {[0.74, 0.5, 0.26].map((ratio) => (
-        <Box
-          key={ratio}
-          sx={{
-            position: "absolute",
-            width: `${ratio * 100}%`,
-            height: `${ratio * 100}%`,
-            borderRadius: "50%",
-            border: "1px dashed var(--border-strong)",
-          }}
-        />
-      ))}
-      <Box
-        sx={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: "50%",
-          background:
-            "conic-gradient(from 0deg, transparent 0deg, var(--gold-glow) 40deg, transparent 90deg)",
-          animation: "spin 14s linear infinite",
-          "@keyframes spin": { to: { transform: "rotate(360deg)" } },
-          "@media (prefers-reduced-motion: reduce)": { animation: "none" },
-        }}
-      />
-      <Box
-        sx={{
-          position: "relative",
-          width: 18,
-          height: 18,
-          borderRadius: "50%",
-          bgcolor: "var(--gold)",
-          boxShadow: "0 0 0 10px var(--gold-glow), 0 0 40px var(--gold)",
-        }}
-      />
-      <Typography
-        className="font-serif"
-        sx={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          transform: "translate(18px, -50%)",
-          fontSize: "1.3rem",
-          fontStyle: "italic",
-          color: "var(--text)",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {label}
-      </Typography>
-      {["N", "E", "S", "W"].map((d, i) => (
-        <Typography
-          key={d}
-          variant="caption"
-          sx={{
-            position: "absolute",
-            color: "var(--text-faint)",
-            letterSpacing: "0.2em",
-            ...(i === 0 && { top: 10, left: "50%", transform: "translateX(-50%)" }),
-            ...(i === 1 && { right: 12, top: "50%", transform: "translateY(-50%)" }),
-            ...(i === 2 && { bottom: 10, left: "50%", transform: "translateX(-50%)" }),
-            ...(i === 3 && { left: 12, top: "50%", transform: "translateY(-50%)" }),
-          }}
-        >
-          {d}
-        </Typography>
-      ))}
-    </Box>
-  );
-}
 
 /**
  * @param {{ location?: { addressLine?: string, points?: { key: string, label: string, value: string }[]|null, compassLabel?: string }|null }} props
@@ -125,7 +37,7 @@ export default function LocationSection({ location = null }) {
         <Grid container spacing={{ xs: 6, md: 8 }} sx={{ alignItems: "center" }}>
           <Grid size={{ xs: 12, md: 5 }}>
             <Reveal>
-              <Compass label={compassLabel} />
+              <LuandaMap houseLabel={compassLabel} />
             </Reveal>
           </Grid>
           <Grid size={{ xs: 12, md: 7 }}>

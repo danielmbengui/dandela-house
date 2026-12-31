@@ -1,0 +1,360 @@
+{
+  "generatedAt": "2026-12-31T02:04:07.771Z",
+  "houseUid": "srdb7mYRXOLYj1sK05OgFA7544Bi",
+  "intro": [
+    {
+      "uid": "saLwhfFFVkEvwvnCcVfo2mmaY0Nr",
+      "url": "https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/outside/outside-left-center.jpg",
+      "media": "image",
+      "type": "outside",
+      "displayOrder": 0
+    },
+    {
+      "uid": "6VEeZumEmFthnwHa5e3GB89I5VHs",
+      "url": "https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/parking/parking.jpg",
+      "media": "image",
+      "type": "parking",
+      "displayOrder": 0
+    },
+    {
+      "uid": "5pu4bm9OVMHKnzXk8Pg8fvdQDlCf",
+      "url": "https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/outside/outside-center.jpg",
+      "media": "image",
+      "type": "outside",
+      "displayOrder": 1
+    }
+  ],
+  "arrival": [
+    {
+      "uid": "U8CcSSwLrIvhiWPXRbeVZJpGnDho",
+      "url": "https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/reception/reception.jpg",
+      "media": "image",
+      "type": "reception",
+      "displayOrder": 0
+    },
+    {
+      "uid": "LtRWJz19i4FzFFWpZPJMrFfYlChu",
+      "url": "https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/reception/reception-1.jpg",
+      "media": "image",
+      "type": "reception",
+      "displayOrder": 1
+    },
+    {
+      "uid": "tPKQAYIn40q9EjwXtnLJXlDmH3R1",
+      "url": "https://medias.house.dandela.com/houses/srdb7mYRXOLYj1sK05OgFA7544Bi/outside/outside-right-center.jpg",
+      "media": "image",
+      "type": "outside",
+      "displayOrder": 2
+    }
+  ],
+  "rooms": [
+    {
+      "id": "ZoNOtEWtvy2ILsL6VCSiDx6dubJm",
+      "number": 1,
+      "name": "Bié",
+      "cover": "https://medias.house.dandela.com/rooms/ZoNOtEWtvy2ILsL6VCSiDx6dubJm/room.jpeg",
+      "photos": [
+        {
+          "uid": "afXOSPFhSDP9nP4ghjdbdklaGxkw",
+          "url": "https://medias.house.dandela.com/rooms/ZoNOtEWtvy2ILsL6VCSiDx6dubJm/room.jpeg",
+          "media": "image",
+          "type": "room",
+          "displayOrder": 11
+        },
+        {
+          "uid": "1xibGy5Xihx93Y0WCFvtAt9yLzcs",
+          "url": "https://medias.house.dandela.com/rooms/ZoNOtEWtvy2ILsL6VCSiDx6dubJm/bed.jpeg",
+          "media": "image",
+          "type": "bed",
+          "displayOrder": 1
+        },
+        {
+          "uid": "nqz6sf8F4wyfvElKnuj31P630JbQ",
+          "url": "https://medias.house.dandela.com/rooms/ZoNOtEWtvy2ILsL6VCSiDx6dubJm/balcony.jpeg",
+          "media": "image",
+          "type": "balcony",
+          "displayOrder": 8
+        },
+        {
+          "uid": "zDUQkZmlfKkSPfNSMuXLlBIejb5f",
+          "url": "https://medias.house.dandela.com/rooms/ZoNOtEWtvy2ILsL6VCSiDx6dubJm/kitchen.jpeg",
+          "media": "image",
+          "type": "kitchen",
+          "displayOrder": 2
+        }
+      ],
+      "videos": [
+        {
+          "uid": "hqAikaHZAFp3RIyx5KbQWTeMZpLY",
+          "url": "https://medias.house.dandela.com/rooms/ZoNOtEWtvy2ILsL6VCSiDx6dubJm/room.mp4",
+          "media": "video",
+          "type": "room",
+          "displayOrder": 10,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "6rzNxdKiZl44AaTZTchfD6ryIa4X",
+      "number": 2,
+      "name": "Huambo",
+      "cover": "https://medias.house.dandela.com/rooms/6rzNxdKiZl44AaTZTchfD6ryIa4X/room.jpeg",
+      "photos": [
+        {
+          "uid": "YvNr09q24qGPexQNtjkkgLZmxJdm",
+          "url": "https://medias.house.dandela.com/rooms/6rzNxdKiZl44AaTZTchfD6ryIa4X/room.jpeg",
+          "media": "image",
+          "type": "room",
+          "displayOrder": 9
+        },
+        {
+          "uid": "d5iOO5mrxc5hcFTLcvNRGa349i0s",
+          "url": "https://medias.house.dandela.com/rooms/6rzNxdKiZl44AaTZTchfD6ryIa4X/bed.jpeg",
+          "media": "image",
+          "type": "bed",
+          "displayOrder": 1
+        },
+        {
+          "uid": "LYkgal8vD0L4bMwz2rvEAhHGMkaV",
+          "url": "https://medias.house.dandela.com/rooms/6rzNxdKiZl44AaTZTchfD6ryIa4X/kitchen.jpeg",
+          "media": "image",
+          "type": "kitchen",
+          "displayOrder": 2
+        },
+        {
+          "uid": "nyHE4nM6xY7O2NbXCO7YgwHJKLvg",
+          "url": "https://medias.house.dandela.com/rooms/6rzNxdKiZl44AaTZTchfD6ryIa4X/dining.jpeg",
+          "media": "image",
+          "type": "dining",
+          "displayOrder": 3
+        }
+      ],
+      "videos": [
+        {
+          "uid": "GmI2tiEZf1VLm2CO2g4lB06CpaV3",
+          "url": "https://medias.house.dandela.com/rooms/6rzNxdKiZl44AaTZTchfD6ryIa4X/room-fehINrrYUTu0dGGvRhIWJISl3z3W.mp4",
+          "media": "video",
+          "type": "room",
+          "displayOrder": 11,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "EJqHsWzMrDWyJdDCL6VFiq4pu5iH",
+      "number": 3,
+      "name": "Malange",
+      "cover": "https://medias.house.dandela.com/rooms/EJqHsWzMrDWyJdDCL6VFiq4pu5iH/room.jpeg",
+      "photos": [
+        {
+          "uid": "9H6khpvkiEROGecNmLfQ1fLsxkDs",
+          "url": "https://medias.house.dandela.com/rooms/EJqHsWzMrDWyJdDCL6VFiq4pu5iH/room.jpeg",
+          "media": "image",
+          "type": "room",
+          "displayOrder": 8
+        },
+        {
+          "uid": "m56SwXy2KNKBtaxrBfKxTWhJYb9E",
+          "url": "https://medias.house.dandela.com/rooms/EJqHsWzMrDWyJdDCL6VFiq4pu5iH/bed.jpeg",
+          "media": "image",
+          "type": "bed",
+          "displayOrder": 1
+        },
+        {
+          "uid": "TnOFBtMnQn6aHIj3DkkQxogczPyd",
+          "url": "https://medias.house.dandela.com/rooms/EJqHsWzMrDWyJdDCL6VFiq4pu5iH/dining.jpeg",
+          "media": "image",
+          "type": "dining",
+          "displayOrder": 3
+        },
+        {
+          "uid": "NIzoprU36JTfEuTYQylOvvf9YCy2",
+          "url": "https://medias.house.dandela.com/rooms/EJqHsWzMrDWyJdDCL6VFiq4pu5iH/kitchen.jpeg",
+          "media": "image",
+          "type": "bathroom",
+          "displayOrder": 2
+        }
+      ],
+      "videos": [
+        {
+          "uid": "TEtzc6gPduAhZ8XZhnva0ZDgTUgv",
+          "url": "https://medias.house.dandela.com/rooms/EJqHsWzMrDWyJdDCL6VFiq4pu5iH/room.mp4",
+          "media": "video",
+          "type": "room",
+          "displayOrder": 9,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "QcnAPXWwAzSKHQFzC4iPr6wPCnLN",
+      "number": 4,
+      "name": "Maquela",
+      "cover": "https://medias.house.dandela.com/rooms/QcnAPXWwAzSKHQFzC4iPr6wPCnLN/room.jpeg",
+      "photos": [
+        {
+          "uid": "Tf8TVIxiAolUJE9AZl8K0pH2Eg50",
+          "url": "https://medias.house.dandela.com/rooms/QcnAPXWwAzSKHQFzC4iPr6wPCnLN/room.jpeg",
+          "media": "image",
+          "type": "room",
+          "displayOrder": 9
+        },
+        {
+          "uid": "jnDC9RCxKM2H5ybqXZnyLGwJxWu3",
+          "url": "https://medias.house.dandela.com/rooms/QcnAPXWwAzSKHQFzC4iPr6wPCnLN/bed.jpeg",
+          "media": "image",
+          "type": "bed",
+          "displayOrder": 1
+        },
+        {
+          "uid": "e3IaofvnLFL6EaYt2cXkFko1uBrp",
+          "url": "https://medias.house.dandela.com/rooms/QcnAPXWwAzSKHQFzC4iPr6wPCnLN/kitchen.jpeg",
+          "media": "image",
+          "type": "kitchen",
+          "displayOrder": 2
+        },
+        {
+          "uid": "ubVgcpV59Ri5AS9MIg6u0LFQfAhp",
+          "url": "https://medias.house.dandela.com/rooms/QcnAPXWwAzSKHQFzC4iPr6wPCnLN/dining.jpeg",
+          "media": "image",
+          "type": "dining",
+          "displayOrder": 3
+        }
+      ],
+      "videos": [
+        {
+          "uid": "L42LPqnRZeJ0Rt05ajx2JHr3C4n9",
+          "url": "https://medias.house.dandela.com/rooms/QcnAPXWwAzSKHQFzC4iPr6wPCnLN/room-g1VTGF6NcPaMOaQYUVnEPsu8qAfQ.mp4",
+          "media": "video",
+          "type": "room",
+          "displayOrder": 10,
+          "durationSeconds": null
+        }
+      ]
+    },
+    {
+      "id": "9GpMKZsda1MjZeYoRjNe9mTzXk9T",
+      "number": 5,
+      "name": "K. Kubango",
+      "cover": "https://medias.house.dandela.com/rooms/9GpMKZsda1MjZeYoRjNe9mTzXk9T/room.jpeg",
+      "photos": [
+        {
+          "uid": "XoYKovBnj3UJGf914AimBMRXWehH",
+          "url": "https://medias.house.dandela.com/rooms/9GpMKZsda1MjZeYoRjNe9mTzXk9T/room.jpeg",
+          "media": "image",
+          "type": "room",
+          "displayOrder": 10
+        },
+        {
+          "uid": "VmaEepuOPTRSRIyqzZlOObHOnT4N",
+          "url": "https://medias.house.dandela.com/rooms/9GpMKZsda1MjZeYoRjNe9mTzXk9T/bed.jpeg",
+          "media": "image",
+          "type": "bed",
+          "displayOrder": 1
+        },
+        {
+          "uid": "BOdWM6SAmiJL1GNMfSXKe981B04E",
+          "url": "https://medias.house.dandela.com/rooms/9GpMKZsda1MjZeYoRjNe9mTzXk9T/kitchen.jpeg",
+          "media": "image",
+          "type": "kitchen",
+          "displayOrder": 2
+        },
+        {
+          "uid": "g53cxc9XwKsxc5sbGS6LlQvVlkLp",
+          "url": "https://medias.house.dandela.com/rooms/9GpMKZsda1MjZeYoRjNe9mTzXk9T/dining.jpeg",
+          "media": "image",
+          "type": "dining",
+          "displayOrder": 3
+        }
+      ],
+      "videos": [
+        {
+          "uid": "U6WfT7Rqs4asq7kQdZ7sKJcCHUsM",
+          "url": "https://medias.house.dandela.com/rooms/9GpMKZsda1MjZeYoRjNe9mTzXk9T/room-dJA1nIAIPSwunFgAhQ1bjPCLW2ye.mp4",
+          "media": "video",
+          "type": "room",
+          "displayOrder": 11,
+          "durationSeconds": null
+        }
+      ]
+    }
+  ],
+  "commons": [
+    {
+      "uid": "P0Bx2zEFXl6LbpghnfofProfWRq7",
+      "url": "https://medias.house.dandela.com/rooms_common/uTbcHXqca4aipyQCj20tRaZ5lXQX/other.jpeg",
+      "media": "image",
+      "type": "other",
+      "displayOrder": 2,
+      "entityName": "Benguela",
+      "entityKind": "terrace"
+    },
+    {
+      "uid": "DVuZsgYLrlMJhLw9ZvNzsNfRwMtA",
+      "url": "https://medias.house.dandela.com/rooms_common/uTbcHXqca4aipyQCj20tRaZ5lXQX/other-cttVWyu12mflnMMvGJsIhbCUocOI.jpeg",
+      "media": "image",
+      "type": "other",
+      "displayOrder": 3,
+      "entityName": "Benguela",
+      "entityKind": "terrace"
+    },
+    {
+      "uid": "CSikLbDiRfIqKEnr7Vg8XgzYG3re",
+      "url": "https://medias.house.dandela.com/rooms_common/8oh25JIYsixfREoLJYqYFaCEWxFK/door.jpeg",
+      "media": "image",
+      "type": "door",
+      "displayOrder": 0,
+      "entityName": "Cunene",
+      "entityKind": "break-room"
+    },
+    {
+      "uid": "di1EVN2b6DkizkhumSmPTdOugzn3",
+      "url": "https://medias.house.dandela.com/rooms_common/8oh25JIYsixfREoLJYqYFaCEWxFK/dining.jpeg",
+      "media": "image",
+      "type": "dining",
+      "displayOrder": 1,
+      "entityName": "Cunene",
+      "entityKind": "break-room"
+    },
+    {
+      "uid": "RSyLSomx460Lx1e6tHCRSKqGB0We",
+      "url": "https://medias.house.dandela.com/rooms_common/8oh25JIYsixfREoLJYqYFaCEWxFK/couch.jpeg",
+      "media": "image",
+      "type": "couch",
+      "displayOrder": 2,
+      "entityName": "Cunene",
+      "entityKind": "break-room"
+    },
+    {
+      "uid": "5tHw5woxUe64JZun0y6hl76HLQ8P",
+      "url": "https://medias.house.dandela.com/rooms_common/8oh25JIYsixfREoLJYqYFaCEWxFK/bathroom.jpeg",
+      "media": "image",
+      "type": "wc",
+      "displayOrder": 3,
+      "entityName": "Cunene",
+      "entityKind": "break-room"
+    },
+    {
+      "uid": "asQzkXptVgK8Gxos459BGEISUk1c",
+      "url": "https://medias.house.dandela.com/rooms_common/tTgztWv4blzhYeazD7vGa8t3al6D/waiting-room-door.jpg",
+      "media": "image",
+      "type": "door",
+      "displayOrder": 0,
+      "entityName": "Damba",
+      "entityKind": "waiting-room"
+    },
+    {
+      "uid": "EBh9j53PwSbvQpoyySdEaa9MC4PS",
+      "url": "https://medias.house.dandela.com/rooms_common/tTgztWv4blzhYeazD7vGa8t3al6D/waiting-room-sits.jpg",
+      "media": "image",
+      "type": "sit",
+      "displayOrder": 1,
+      "entityName": "Damba",
+      "entityKind": "waiting-room"
+    }
+  ],
+  "stats": {
+    "imageCount": 38,
+    "videoCount": 8
+  }
+}

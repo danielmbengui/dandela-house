@@ -22,12 +22,17 @@ let sessionCurrency = null;
 
 /** @param {{ currencies?: string[], children: React.ReactNode }} props — devises ayant au moins un tarif */
 export function CurrencyProvider({ currencies = [BASE_CURRENCY], children }) {
-  const [currency, setCurrencyState] = useState(() => sessionCurrency ?? BASE_CURRENCY);
+  /** Toujours la devise de base au 1er rendu (SSR = client) pour éviter une erreur d’hydratation. */
+  const [currency, setCurrencyState] = useState(BASE_CURRENCY);
 
   useEffect(() => {
-    if (sessionCurrency || !canPersistPreferences(readConsentClient())) return;
-    const stored = readStoredCurrencyClient();
-    if (stored) setCurrencyState(stored);
+    let next = sessionCurrency;
+    if (!next && canPersistPreferences(readConsentClient())) {
+      next = readStoredCurrencyClient();
+    }
+    if (next && CURRENCIES[next]) {
+      setCurrencyState(next);
+    }
   }, []);
 
   const setCurrency = useCallback((next) => {

@@ -79,7 +79,7 @@ export const AnimatedImage: React.FC<AnimatedImageProps> = ({
         }}
       >
         <Img
-          src={staticFile(src)}
+          src={/^https?:\/\//i.test(src) ? src : staticFile(src)}
           alt={alt}
           style={{
             width: "100%",

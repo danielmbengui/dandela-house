@@ -118,9 +118,13 @@ function RoomCard({
   const name = room.name ?? t("soonName");
 
   const detailHref = roomDetailHref(room);
-  const hasPlatformReserve = Boolean(
-    String(room.airbnbHref ?? "").trim() || String(room.bookingComHref ?? "").trim(),
-  );
+  const hasAirbnb = Boolean(String(room.airbnbHref ?? "").trim());
+  const hasBooking = Boolean(String(room.bookingComHref ?? "").trim());
+  const platformCount = (hasAirbnb ? 1 : 0) + (hasBooking ? 1 : 0);
+  const hasPlatformReserve = platformCount > 0;
+  const reserveActionCount = platformCount + (hasWhatsapp ? 1 : 0);
+  const reserveGridTwoCols =
+    reserveActionCount >= 2 && (platformCount >= 2 || (platformCount === 1 && hasWhatsapp));
 
   return (
     <motion.article
@@ -335,12 +339,14 @@ function RoomCard({
           {!room.comingSoon ? (
             <Box
               sx={{
-                display: "flex",
-                flexWrap: "wrap",
+                display: "grid",
                 gap: 1,
-                alignItems: "stretch",
                 width: "100%",
                 pointerEvents: "auto",
+                gridTemplateColumns: {
+                  xs: "1fr",
+                  sm: reserveGridTwoCols ? "repeat(2, minmax(0, 1fr))" : "1fr",
+                },
               }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -349,9 +355,13 @@ function RoomCard({
                   airbnbHref={room.airbnbHref}
                   bookingComHref={room.bookingComHref}
                   size="small"
-                  direction="row"
-                  wrap
-                  sx={{ flex: "1 1 auto", minWidth: 0 }}
+                  flat
+                  shortLabels
+                  buttonSx={{
+                    whiteSpace: { xs: "normal", sm: "nowrap" },
+                    fontSize: { xs: "0.8rem", sm: "0.8125rem" },
+                    lineHeight: 1.25,
+                  }}
                 />
               ) : null}
               {hasWhatsapp ? (
@@ -360,12 +370,16 @@ function RoomCard({
                   variant="outlined"
                   color="inherit"
                   size="small"
+                  fullWidth
                   startIcon={<WhatsAppIcon />}
                   sx={{
                     ...ROOM_CARD_SECONDARY_BTN_SX,
-                    flex: "1 1 auto",
-                    minWidth: "min(100%, 10.25rem)",
-                    maxWidth: "100%",
+                    width: "100%",
+                    minWidth: 0,
+                    gridColumn: {
+                      xs: "1 / -1",
+                      sm: platformCount >= 2 ? "1 / -1" : undefined,
+                    },
                   }}
                   onClick={() => onWhatsAppClick(room)}
                 >

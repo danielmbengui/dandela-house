@@ -24,9 +24,19 @@ remotion/
   index.ts
 ```
 
-## Modifier textes ou images
+## Visite guidée accueil (section « 02 / Visita guiada »)
 
-Éditer **`remotion/dandela/config/presentation.fr.ts`** uniquement.
+Composition **`DandelaGuidedTour-{PT|FR|EN}-16x9`** — médias depuis la BDD (`entities_galleries` : `media=video` + photos), pas les anciens dossiers `public/images/rooms/`.
+
+1. `npm run remotion:manifest` — génère `remotion/generated/video-tour-manifest.json` (maison, chambres, communs / services).
+2. `npm run remotion:studio` — prévisualiser `DandelaGuidedTour-PT-16x9` (etc.).
+3. `npm run remotion:render:site-videos` — manifest + export FR/PT/EN vers `public/videos/dandela-remotion-*.mp4` (utilisés par `VideoTourSection`).
+
+Ajuster durées des plans : `remotion/guided-tour/guidedTour.timing.ts`. Libellés : `guidedTour.copy.ts`.
+
+## Modifier textes ou images (ancienne présentation 16:9 statique)
+
+Éditer **`remotion/dandela/config/presentation.build.ts`** (`DandelaPresentation-*-16x9`, toujours disponible dans le studio).
 
 Les fichiers médias sont servis depuis **`public/`** (voir `remotion.config.ts`).
 

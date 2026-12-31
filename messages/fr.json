@@ -67,6 +67,8 @@
       "reserveAirbnb": "Réserver",
       "reserveOnAirbnb": "Réserver sur Airbnb",
       "reserveOnBookingCom": "Réserver sur Booking.com",
+      "platformAirbnb": "Airbnb",
+      "platformBookingCom": "Booking.com",
       "submit": "Demander la disponibilité",
       "completeDatesHint": "Choisissez la date de départ (au moins une nuit après l’arrivée).",
       "checkOutNeedsCheckIn": "Choisissez d’abord la date d’arrivée.",
@@ -313,7 +315,12 @@
           "value": "≈ 20 min"
         }
       },
-      "pointsNote": "Temps indicatifs en voiture."
+      "pointsNote": "Temps indicatifs en voiture.",
+      "map": {
+        "label": "Carte de la province de Luanda — principales municipalités",
+        "hint": "Repère indicatif : quartier Sapù, municipalité de Kilamba Kiaxi.",
+        "sapuHint": "DANDELA House"
+      }
     },
     "reviews": {
       "kicker": "Ils ont séjourné",

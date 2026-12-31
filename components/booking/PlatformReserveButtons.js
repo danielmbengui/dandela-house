@@ -33,6 +33,9 @@ function platformButtonSx(color, hover) {
  *   direction?: "column" | "row",
  *   staySearch?: { checkIn?: string, checkOut?: string, adults?: number, children?: number, babies?: number },
  *   wrap?: boolean,
+ *   flat?: boolean,
+ *   shortLabels?: boolean,
+ *   buttonSx?: object,
  *   sx?: object,
  * }} props
  */
@@ -44,9 +47,14 @@ export default function PlatformReserveButtons({
   direction = "column",
   staySearch = null,
   wrap = false,
+  flat = false,
+  shortLabels = false,
+  buttonSx,
   sx,
 }) {
   const t = useTranslations("home.booking");
+  const airbnbLabel = shortLabels ? t("platformAirbnb") : t("reserveOnAirbnb");
+  const bookingLabel = shortLabels ? t("platformBookingCom") : t("reserveOnBookingCom");
   const airbnbRaw = String(airbnbHref ?? "").trim();
   const airbnb = staySearch
     ? airbnbBookingHref(airbnbRaw, staySearch)
@@ -55,14 +63,69 @@ export default function PlatformReserveButtons({
 
   if (!airbnb && !bookingCom) return null;
 
+  const flatBtnSx = {
+    width: "100%",
+    minWidth: 0,
+    maxWidth: "100%",
+    justifyContent: "center",
+    ...buttonSx,
+  };
+
   const rowLayout = direction === "row";
-  const btnFlex = wrap
+  const btnFlex = flat
+    ? flatBtnSx
+    : wrap
     ? { flex: "1 1 auto", minWidth: "min(100%, 10.25rem)", maxWidth: "100%" }
     : fullWidth
       ? { width: "100%" }
       : rowLayout
         ? { flex: { xs: 1, sm: 1 }, minWidth: 0 }
         : {};
+
+  if (flat) {
+    return (
+      <>
+        {airbnb ? (
+          <Button
+            component="a"
+            href={airbnb}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="contained"
+            size={size}
+            className="arrow-link"
+            endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: size === "small" ? 16 : 18 }} />}
+            sx={{
+              ...platformButtonSx(AIRBNB_BRAND_COLOR, AIRBNB_HOVER),
+              ...flatBtnSx,
+              px: size === "small" ? 2.25 : 3,
+            }}
+          >
+            {airbnbLabel}
+          </Button>
+        ) : null}
+        {bookingCom ? (
+          <Button
+            component="a"
+            href={bookingCom}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="contained"
+            size={size}
+            className="arrow-link"
+            endIcon={<ArrowOutwardIcon className="arrow" sx={{ fontSize: size === "small" ? 16 : 18 }} />}
+            sx={{
+              ...platformButtonSx(BOOKING_COM_BRAND_COLOR, BOOKING_COM_BRAND_HOVER),
+              ...flatBtnSx,
+              px: size === "small" ? 2.25 : 3,
+            }}
+          >
+            {bookingLabel}
+          </Button>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <Stack
@@ -92,7 +155,7 @@ export default function PlatformReserveButtons({
             px: size === "small" ? 2.25 : 3,
           }}
         >
-          {t("reserveOnAirbnb")}
+          {airbnbLabel}
         </Button>
       ) : null}
       {bookingCom ? (
@@ -112,7 +175,7 @@ export default function PlatformReserveButtons({
             px: size === "small" ? 2.25 : 3,
           }}
         >
-          {t("reserveOnBookingCom")}
+          {bookingLabel}
         </Button>
       ) : null}
     </Stack>
