@@ -100,10 +100,10 @@ export default async function HomePage() {
         floorPlan={floorPlan}
       />
       <RoomsSection rooms={roomsForHome} location={entityLocation} />
-      <VideoTourSection />
+      <LocationSection location={entityLocation} />
       <ExperienceSection entryImageSrc={WEBSITE_ENTRY_IMAGE_SRC} />
       <GallerySection images={galleryImages} />
-      <LocationSection location={entityLocation} />
+      <VideoTourSection />
       <ReviewsSection roomCards={roomShowcaseCards} location={entityLocation} />
       <FaqSection />
       <BookingCtaSection location={entityLocation} />

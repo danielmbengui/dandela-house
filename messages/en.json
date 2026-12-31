@@ -316,10 +316,24 @@
         }
       },
       "pointsNote": "Approximate driving times.",
-      "map": {
-        "label": "Luanda province map — main municipalities",
-        "hint": "Indicative marker: Sapù neighborhood, Kilamba Kiaxi municipality.",
-        "sapuHint": "DANDELA House"
+      "mobility": {
+        "kicker": "Getting around",
+        "title": "Shuttle & vehicle on request",
+        "shuttle": {
+          "title": "Airport ↔ house shuttle",
+          "desc": "Shuttle between Quatro de Fevereiro International Airport and DANDELA House — on arrival or departure, by reservation.",
+          "routeFrom": "4 de Fevereiro Airport",
+          "routeTo": "DANDELA House"
+        },
+        "rental": {
+          "title": "Vehicle hire",
+          "desc": "Hire a vehicle for one day or several days, subject to availability.",
+          "chipDay": "1 day",
+          "chipMulti": "Several days",
+          "availability": "Duration and times confirmed at reception or on WhatsApp."
+        },
+        "note": "Rates and availability on request — reception open 08:00–17:00.",
+        "cta": "Ask on WhatsApp"
       }
     },
     "reviews": {

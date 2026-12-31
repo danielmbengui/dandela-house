@@ -11,9 +11,16 @@ import {
 } from "@/lib/luandaMap";
 import { SITE } from "@/lib/site";
 
-/** Fiche Google « Dandela House Sapù » (475M+M9Q) — même point que mapsHref / embed. */
-const HOUSE_COORDS = { lat: SITE.mapsLatitude, lng: SITE.mapsLongitude };
 const SAPU_LABEL_SIDE = "left";
+
+function houseCoords(coords) {
+  const lat = Number(coords?.lat);
+  const lng = Number(coords?.lng);
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    return { lat, lng };
+  }
+  return { lat: SITE.mapsLatitude, lng: SITE.mapsLongitude };
+}
 
 const MUNI_DOT = 9;
 const SAPU_DOT = 14;
@@ -43,11 +50,11 @@ function anchorSx({ left, top }, side, dot) {
 /**
  * Carte de la province de Luanda : municipalités principales et repère Sapù (DANDELA House).
  *
- * @param {{ houseLabel?: string }} props
+ * @param {{ houseLabel?: string, coords?: { lat?: number|null, lng?: number|null }|null }} props
  */
-export default function LuandaMap({ houseLabel = "Sapù" }) {
+export default function LuandaMap({ houseLabel = "Sapù", coords = null }) {
   const t = useTranslations("home.location.map");
-  const sapuPoint = projectToLuandaMap(HOUSE_COORDS);
+  const sapuPoint = projectToLuandaMap(houseCoords(coords));
   const { left, top } = sapuPoint;
 
   return (
@@ -98,7 +105,7 @@ export default function LuandaMap({ houseLabel = "Sapù" }) {
           <Box
             key={muni.name}
             sx={{
-              ...anchorSx(muni, muni.side ?? "right", MUNI_DOT),
+              ...anchorSx(projectToLuandaMap(muni), muni.side ?? "right", MUNI_DOT),
               display: "flex",
               gap: 0.5,
               pointerEvents: "none",

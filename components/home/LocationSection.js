@@ -8,7 +8,8 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import LocalHospitalOutlinedIcon from "@mui/icons-material/LocalHospitalOutlined";
 import ArrowOutwardIcon from "@mui/icons-material/ArrowOutward";
 import { useTranslations } from "next-intl";
-import LuandaMap from "@/components/home/LuandaMap";
+import LocationMobilityPanel from "@/components/home/LocationMobilityPanel";
+import { whatsappHref } from "@/lib/site";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Reveal from "@/components/ui/Reveal";
 import GlassCard, { cardPadding } from "@/components/ui/GlassCard";
@@ -23,13 +24,14 @@ const POINTS = [
 ];
 
 /**
- * @param {{ location?: { addressLine?: string, points?: { key: string, label: string, value: string }[]|null, compassLabel?: string }|null }} props
+ * @param {{ location?: { addressLine?: string, points?: { key: string, label: string, value: string }[]|null, footerWhatsAppContacts?: { href: string }[]|null }|null }} props
  */
 export default function LocationSection({ location = null }) {
   const t = useTranslations("home.location");
   const addressLine = location?.addressLine?.trim() || t("address");
   const apiPoints = location?.points?.length ? location.points : null;
-  const compassLabel = location?.compassLabel?.trim() || "Sapù";
+  const mobilityWhatsApp =
+    location?.footerWhatsAppContacts?.[0]?.href?.trim() || whatsappHref();
 
   return (
     <Box component="section" id="location" className="section-anchor" sx={{ py: { xs: 10, md: 14 } }}>
@@ -37,7 +39,7 @@ export default function LocationSection({ location = null }) {
         <Grid container spacing={{ xs: 6, md: 8 }} sx={{ alignItems: "center" }}>
           <Grid size={{ xs: 12, md: 5 }}>
             <Reveal>
-              <LuandaMap houseLabel={compassLabel} />
+              <LocationMobilityPanel whatsappHref={mobilityWhatsApp} />
             </Reveal>
           </Grid>
           <Grid size={{ xs: 12, md: 7 }}>
