@@ -23,7 +23,6 @@ import {
   guidedTourDurationSeconds,
   secToFrames,
 } from "./guided-tour/guidedTour.timing";
-import type { PresentationLocale } from "./dandela/config/presentation.types";
 
 const GUIDED_TOUR_FRAMES = secToFrames(guidedTourDurationSeconds(guidedTourManifest));
 

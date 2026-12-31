@@ -3,14 +3,17 @@
 import { Box, Typography } from "@mui/material";
 import { useTranslations } from "next-intl";
 import {
-  HOUSE_COORDS,
   LUANDA_MUNICIPALITY_BORDERS_PATH,
   LUANDA_MUNICIPALITY_LABELS,
   LUANDA_PROVINCE_PATH,
   LUANDA_VIEWBOX,
   projectToLuandaMap,
-  SAPU_MARKER,
 } from "@/lib/luandaMap";
+import { SITE } from "@/lib/site";
+
+/** Fiche Google « Dandela House Sapù » (475M+M9Q) — même point que mapsHref / embed. */
+const HOUSE_COORDS = { lat: SITE.mapsLatitude, lng: SITE.mapsLongitude };
+const SAPU_LABEL_SIDE = "left";
 
 const MUNI_DOT = 9;
 const SAPU_DOT = 14;
@@ -44,7 +47,8 @@ function anchorSx({ left, top }, side, dot) {
  */
 export default function LuandaMap({ houseLabel = "Sapù" }) {
   const t = useTranslations("home.location.map");
-  const { left, top } = projectToLuandaMap(HOUSE_COORDS);
+  const sapuPoint = projectToLuandaMap(HOUSE_COORDS);
+  const { left, top } = sapuPoint;
 
   return (
     <Box sx={{ width: "100%", maxWidth: 520, mx: "auto" }}>
@@ -120,7 +124,7 @@ export default function LuandaMap({ houseLabel = "Sapù" }) {
 
         <Box
           sx={{
-            ...anchorSx(SAPU_MARKER, SAPU_MARKER.side ?? "left", SAPU_DOT),
+            ...anchorSx(sapuPoint, SAPU_LABEL_SIDE, SAPU_DOT),
             display: "flex",
             gap: 0.75,
             pointerEvents: "none",
@@ -138,9 +142,9 @@ export default function LuandaMap({ houseLabel = "Sapù" }) {
               boxShadow: "0 0 0 4px var(--primary-glow)",
             }}
           />
-          <Box sx={{ textAlign: SAPU_MARKER.side === "left" ? "right" : "left", lineHeight: 1.15, whiteSpace: "nowrap" }}>
+          <Box sx={{ textAlign: SAPU_LABEL_SIDE === "left" ? "right" : "left", lineHeight: 1.15, whiteSpace: "nowrap" }}>
             <Typography component="span" sx={{ display: "block", fontSize: 14, fontWeight: 700, color: "var(--primary)" }}>
-              {houseLabel || SAPU_MARKER.name}
+              {houseLabel || "Sapù"}
             </Typography>
             <Typography component="span" sx={{ display: "block", fontSize: 11, color: "var(--text-muted)" }}>
               {t("sapuHint")}
